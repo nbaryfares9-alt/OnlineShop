@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+.idea/
+.DS_Store
+*.db
+*.db-*
+*.sqlite*
+*.user
+.env*
+appsettings.Local.json

@@ -1,0 +1,126 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = Text.T("Home");
+}
+
+@* The welcome: what the shop is, and the two ways to start *@
+<section class="welcome">
+    <span class="welcome-hello">@Text.T("Welcome to TechNova")</span>
+    <h1>@Text.T("Technology for every day")</h1>
+    <p>@Text.T("Phones, laptops, audio and more. Clear prices, full specifications and live stock.")</p>
+
+    <div class="welcome-buttons">
+        <a class="btn btn-primary btn-lg" asp-controller="Products" asp-action="Index">@Text.T("Browse the catalog")</a>
+        <button type="button" class="btn btn-outline-dark btn-lg" data-open-assistant>@Text.T("Ask the assistant")</button>
+    </div>
+
+    @* The number of products is counted in the database (HomeController), so it changes when a product is added or removed *@
+    <p class="welcome-count">@Text.T("In the shop right now:") <strong>@Text.T("{0} products", Model.ProductCount)</strong></p>
+</section>
+
+@* Three products that the database chooses again at every visit (HomeController):
+   the one that was sold the most, the one with the biggest discount of today, and the one that was searched the most.
+   A new order, a discount the administrator changes, or a new search can change them. *@
+@{
+    List<(string Label, Product Product)> highlights = new List<(string, Product)>();
+
+    if (Model.Popular.Count > 0)
+    {
+        highlights.Add(("Best seller", Model.Popular[0]));
+    }
+
+    if (Model.Deals.Count > 0)
+    {
+        highlights.Add(("Biggest discount", Model.Deals[0]));
+    }
+
+    if (Model.MostSearched != null)
+    {
+        highlights.Add(("Most searched", Model.MostSearched));
+    }
+}
+
+<div class="highlights">
+    @foreach ((string label, Product product) in highlights)
+    {
+        <a class="highlight" asp-controller="Products" asp-action="Details" asp-route-id="@product.Id">
+            <span class="shelf-label">@Text.T(label)</span>
+            <img src="@product.ImageUrl" alt="" />
+            <span class="highlight-name"><bdi>@product.Name</bdi></span>
+            <span class="highlight-price">
+                <span class="@(product.HasActiveDiscount ? "price-sale" : "")">@Text.Price(product.CurrentPrice)</span>
+                @if (product.HasActiveDiscount)
+                {
+                    <span class="price-old">@Text.Price(product.Price)</span>
+                    <span class="discount-badge discount-badge-inline" dir="ltr">-@product.DiscountPercent%</span>
+                }
+            </span>
+            <partial name="_DealTimer" model="product" />
+        </a>
+    }
+</div>
+
+<section aria-labelledby="categoriesTitle">
+    <h2 id="categoriesTitle" class="section-title">@Text.T("Shop by category")</h2>
+
+    <div class="category-grid">
+        @foreach (Category category in Model.Categories)
+        {
+            <a class="category-card" asp-controller="Products" asp-action="Index" asp-route-categoryId="@category.Id">
+                @if (category.Products.Count > 0)
+                {
+                    <img src="@category.Products[0].ImageUrl" alt="" loading="lazy" />
+                }
+                <span class="category-card-name">@Text.T(category.Name)</span>
+                <span class="category-card-count">@Text.T("{0} products", category.Products.Count)</span>
+            </a>
+        }
+    </div>
+</section>
+
+@* An invitation to the AI assistant. The button opens the chat (wwwroot/js/assistant.js). *@
+<section class="assistant-invite" aria-labelledby="inviteTitle">
+    <div>
+        <h2 id="inviteTitle">@Text.T("Not sure what to choose?")</h2>
+        <p>@Text.T("Describe what you need in your own words. The assistant answers only from the products of this shop.")</p>
+    </div>
+    <button type="button" class="btn btn-light btn-lg" data-open-assistant>@Text.T("Ask the assistant")</button>
+</section>
+
+@* Two doors: the deals and the most popular products. Each one opens its full list in the catalog.
+   The small pictures are products of that list. *@
+<section class="home-doors" aria-label="@Text.T("More to see")">
+    @if (Model.Deals.Count > 0)
+    {
+        <a class="home-door home-door-deals" asp-controller="Products" asp-action="Index" asp-route-onSaleOnly="true">
+            <span class="home-door-text">
+                <span class="home-door-title">@Text.T("Deals of the week")</span>
+                <span class="home-door-note">@Text.T("Lower prices for a limited time.")</span>
+                <span class="btn btn-dark btn-lg">@Text.T("See all deals")</span>
+            </span>
+            <span class="home-door-pictures">
+                @foreach (Product product in Model.Deals.Take(3))
+                {
+                    <img src="@product.ImageUrl" alt="" loading="lazy" />
+                }
+            </span>
+        </a>
+    }
+
+    @if (Model.Popular.Count > 0)
+    {
+        <a class="home-door home-door-popular" asp-controller="Products" asp-action="Index" asp-route-sort="popular">
+            <span class="home-door-text">
+                <span class="home-door-title">@Text.T("Most popular")</span>
+                <span class="home-door-note">@Text.T("The products customers buy the most.")</span>
+                <span class="btn btn-light btn-lg">@Text.T("See the full list")</span>
+            </span>
+            <span class="home-door-pictures">
+                @foreach (Product product in Model.Popular.Take(3))
+                {
+                    <img src="@product.ImageUrl" alt="" loading="lazy" />
+                }
+            </span>
+        </a>
+    }
+</section>

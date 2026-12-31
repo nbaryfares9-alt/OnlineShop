@@ -1,0 +1,38 @@
+@model Order
+@{
+    ViewData["Title"] = Text.T("Order #{0}", Model.Id);
+    ViewData["AdminPage"] = "Orders";
+}
+
+<partial name="_AdminMenu" />
+
+<nav aria-label="@Text.T("Breadcrumb")">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">@Text.T("Orders")</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Text.T("Order #{0}", Model.Id)</li>
+    </ol>
+</nav>
+
+<h1 class="page-title">
+    @Text.T("Order #{0}", Model.Id)
+    <span class="status status-@Model.Status.ToString().ToLower()">@Text.T(Model.Status.ToString())</span>
+</h1>
+<p class="text-muted">
+    @Text.DateAndTime(Model.CreatedAt) &middot;
+    <a asp-controller="AdminCustomers" asp-action="Details" asp-route-id="@Model.UserId"><bdi>@Model.User?.FullName</bdi></a>
+    <bdi>(@Model.User?.Email)</bdi>
+</p>
+
+<form class="inline-form" asp-action="UpdateStatus" method="post">
+    <input type="hidden" name="id" value="@Model.Id" />
+    <label for="status" class="form-label">@Text.T("Status")</label>
+    <select id="status" name="status" class="form-select">
+        @foreach (OrderStatus status in Enum.GetValues<OrderStatus>())
+        {
+            <option value="@status" selected="@(status == Model.Status)">@Text.T(status.ToString())</option>
+        }
+    </select>
+    <button type="submit" class="btn btn-primary">@Text.T("Update status")</button>
+</form>
+
+<partial name="_OrderItems" model="Model" />

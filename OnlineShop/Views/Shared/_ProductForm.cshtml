@@ -1,0 +1,120 @@
+@model ProductFormViewModel
+
+@* The fields of a product. The "Add a product" page and the "Edit product" page use them. *@
+
+@{
+    // The sign inside the two price fields. wwwroot/js/site.js changes it when another currency is chosen.
+    string priceSign = Model.PriceCurrency == "ILS" ? "₪" : "$";
+}
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label">@Text.T(Html.DisplayNameFor(m => m.Name))</label>
+    <input asp-for="Name" class="form-control" />
+    @Html.ValidationMessageFor(m => m.Name, "", new { @class = "field-error" })
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <label asp-for="CategoryId" class="form-label">@Text.T(Html.DisplayNameFor(m => m.CategoryId))</label>
+        <select asp-for="CategoryId" class="form-select">
+            <option value="">@Text.T("Choose a category")</option>
+            @foreach (Category category in Model.Categories)
+            {
+                <option value="@category.Id">@category.Name</option>
+            }
+        </select>
+        @Html.ValidationMessageFor(m => m.CategoryId, "", new { @class = "field-error" })
+    </div>
+    <div class="col-md-3">
+        <label asp-for="Price" class="form-label">@Text.T(Html.DisplayNameFor(m => m.Price))</label>
+        <div class="money-field">
+            <span class="money-sign" data-price-sign aria-hidden="true">@priceSign</span>
+            <input asp-for="Price" type="number" step="0.01" min="0.01" class="form-control" />
+        </div>
+        @Html.ValidationMessageFor(m => m.Price, "", new { @class = "field-error" })
+    </div>
+    <div class="col-md-2">
+        @* The currency of the price and of the discount price. The shop keeps the prices in dollars. *@
+        <label asp-for="PriceCurrency" class="form-label">@Text.T(Html.DisplayNameFor(m => m.PriceCurrency))</label>
+        <select asp-for="PriceCurrency" class="form-select" aria-describedby="currencyHelp">
+            <option value="USD">USD $</option>
+            <option value="ILS">ILS ₪</option>
+        </select>
+        @Html.ValidationMessageFor(m => m.PriceCurrency, "", new { @class = "field-error" })
+    </div>
+    <div class="col-md-3">
+        <label asp-for="StockQuantity" class="form-label">@Text.T(Html.DisplayNameFor(m => m.StockQuantity))</label>
+        <input asp-for="StockQuantity" type="number" step="1" min="0" class="form-control" />
+        @Html.ValidationMessageFor(m => m.StockQuantity, "", new { @class = "field-error" })
+    </div>
+</div>
+
+<div id="currencyHelp" class="form-text mb-3">
+    @Text.T("The shop keeps every price in dollars. A price in shekels is converted when the product is saved, at {0} shekels for one dollar.", Text.UsdToIlsRate.ToString("0.00"))
+    @Text.T("The discount price is in the same currency.")
+</div>
+
+<div class="mb-3">
+    <label asp-for="Description" class="form-label">@Text.T(Html.DisplayNameFor(m => m.Description))</label>
+    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    @Html.ValidationMessageFor(m => m.Description, "", new { @class = "field-error" })
+</div>
+
+<div class="mb-3">
+    <label asp-for="Specifications" class="form-label">@Text.T(Html.DisplayNameFor(m => m.Specifications))</label>
+    <textarea asp-for="Specifications" class="form-control" rows="3" aria-describedby="specificationsHelp"></textarea>
+    <div id="specificationsHelp" class="form-text">
+        @Text.T("Simple text in English, written as Name: value and separated by a semicolon (;).")
+        @Text.T("For example:") <bdi>RAM: 16 GB; Storage: 512 GB SSD</bdi>.
+        @Text.T("The AI assistant answers from this field, so keep it accurate.")
+    </div>
+    @Html.ValidationMessageFor(m => m.Specifications, "", new { @class = "field-error" })
+</div>
+
+<div class="mb-3">
+    <label asp-for="ImageFile" class="form-label">@Text.T(Html.DisplayNameFor(m => m.ImageFile))</label>
+    <div class="image-field">
+        @if (Model.CurrentImageUrl != null)
+        {
+            <img src="@Model.CurrentImageUrl" alt="@Text.T("Current picture")" />
+        }
+        <div>
+            <input asp-for="ImageFile" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" aria-describedby="imageHelp" />
+            <div id="imageHelp" class="form-text">
+                @Text.T("JPG, PNG or WEBP, up to 2 MB.")
+                @(Model.CurrentImageUrl != null ? Text.T("Leave empty to keep the current picture.") : "")
+            </div>
+        </div>
+    </div>
+    @Html.ValidationMessageFor(m => m.ImageFile, "", new { @class = "field-error" })
+</div>
+
+<div class="form-check mb-4">
+    <input asp-for="IsHidden" class="form-check-input" />
+    <label asp-for="IsHidden" class="form-check-label">@Text.T(Html.DisplayNameFor(m => m.IsHidden))</label>
+</div>
+
+<fieldset class="discount-box">
+    <legend>@Text.T("Discount (optional)")</legend>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="DiscountPrice" class="form-label">@Text.T(Html.DisplayNameFor(m => m.DiscountPrice))</label>
+            <div class="money-field">
+                <span class="money-sign" data-price-sign aria-hidden="true">@priceSign</span>
+                <input asp-for="DiscountPrice" type="number" step="0.01" min="0.01" class="form-control" />
+            </div>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="DiscountStart" class="form-label">@Text.T(Html.DisplayNameFor(m => m.DiscountStart))</label>
+            <input asp-for="DiscountStart" type="date" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="DiscountEnd" class="form-label">@Text.T(Html.DisplayNameFor(m => m.DiscountEnd))</label>
+            <input asp-for="DiscountEnd" type="date" class="form-control" />
+        </div>
+    </div>
+    <div class="form-text">@Text.T("A discount can last at most 7 days. For no discount, leave the discount price empty.")</div>
+    @Html.ValidationMessageFor(m => m.DiscountPrice, "", new { @class = "field-error" })
+    @Html.ValidationMessageFor(m => m.DiscountStart, "", new { @class = "field-error" })
+    @Html.ValidationMessageFor(m => m.DiscountEnd, "", new { @class = "field-error" })
+</fieldset>

@@ -1,0 +1,39 @@
+@model Order
+
+@* The products of one order. The customer's order page and the administrator's order page use it.
+   The names and the prices are the ones that were saved at the moment of the purchase. *@
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th scope="col">@Text.T("Product")</th>
+                <th scope="col">@Text.T("Unit price")</th>
+                <th scope="col">@Text.T("Quantity")</th>
+                <th scope="col" class="text-end">@Text.T("Total")</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (OrderItem item in Model.Items)
+            {
+                <tr>
+                    <td><bdi>@item.ProductName</bdi></td>
+                    <td>
+                        @Text.Price(item.UnitPrice)
+                        @if (item.OriginalPrice > item.UnitPrice)
+                        {
+                            <span class="price-old">@Text.Price(item.OriginalPrice)</span>
+                        }
+                    </td>
+                    <td>@item.Quantity</td>
+                    <td class="text-end">@Text.Price(item.UnitPrice * item.Quantity)</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr class="checkout-total">
+                <th scope="row" colspan="3" class="text-end">@Text.T("Total paid")</th>
+                <td class="text-end">@Text.Price(Model.Total)</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

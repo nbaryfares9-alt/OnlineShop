@@ -1,0 +1,67 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = Text.T("Register");
+}
+
+<div class="form-card">
+    <h1>@Text.T("Create an account")</h1>
+    <p class="text-muted">@Text.T("Register as a customer to buy products and to follow your orders.")</p>
+
+    <form id="registerForm" asp-action="Register" method="post" novalidate>
+        <div class="mb-3">
+            <label asp-for="FullName" class="form-label">@Text.T(Html.DisplayNameFor(m => m.FullName))</label>
+            <input asp-for="FullName" class="form-control" autocomplete="username" maxlength="20" aria-describedby="nameHelp" />
+            <div id="nameHelp" class="form-text">@Text.T("2 to 20 letters and digits, without spaces.")</div>
+            @* Shown by wwwroot/js/site.js while typing, when the server answers that the user name is taken *@
+            <span id="FullNameTaken" class="field-error" role="status" hidden>@Text.T("An account with this user name already exists")</span>
+            @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "field-error" })
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label">@Text.T(Html.DisplayNameFor(m => m.Email))</label>
+            <input asp-for="Email" class="form-control" autocomplete="email" aria-describedby="emailHelp" />
+            <div id="emailHelp" class="form-text">@Text.T("For example name@example.com, with an ending such as .com or .co.il.")</div>
+            <span id="EmailTaken" class="field-error" role="status" hidden>@Text.T("An account with this email already exists")</span>
+            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "field-error" })
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label">@Text.T(Html.DisplayNameFor(m => m.Password))</label>
+            <div class="password-field">
+                @* A password field is normally sent back empty. Here the typed password is kept,
+                   so a mistake in another field does not force the visitor to type it again. *@
+                <input asp-for="Password" value="@Model.Password" class="form-control" autocomplete="new-password" aria-describedby="passwordHelp" />
+                <button type="button" class="password-toggle" data-show="@Text.T("Show")" data-hide="@Text.T("Hide")">@Text.T("Show")</button>
+            </div>
+            @* The strength of the password and the four rules. wwwroot/js/site.js fills the bar
+               and ticks each rule while the visitor types. *@
+            <div id="passwordStrength" class="password-strength" hidden
+                 data-weak="@Text.T("Weak")" data-medium="@Text.T("Medium")" data-strong="@Text.T("Strong")">
+                <div class="password-strength-bar"><span></span></div>
+                <span class="password-strength-word" role="status"></span>
+            </div>
+            <ul id="passwordHelp" class="password-rules">
+                <li data-rule="length">@Text.T("At least 8 characters")</li>
+                <li data-rule="capital">@Text.T("A capital letter (A-Z)")</li>
+                <li data-rule="small">@Text.T("A small letter (a-z)")</li>
+                <li data-rule="digit">@Text.T("A digit (0-9)")</li>
+            </ul>
+            @Html.ValidationMessageFor(m => m.Password, "", new { @class = "field-error" })
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ConfirmPassword" class="form-label">@Text.T(Html.DisplayNameFor(m => m.ConfirmPassword))</label>
+            <div class="password-field">
+                <input asp-for="ConfirmPassword" value="@Model.ConfirmPassword" class="form-control" autocomplete="new-password" />
+                <button type="button" class="password-toggle" data-show="@Text.T("Show")" data-hide="@Text.T("Hide")">@Text.T("Show")</button>
+            </div>
+            @* Shown by wwwroot/js/site.js while typing, as soon as the two passwords are different *@
+            <span id="passwordsDiffer" class="field-error" role="status" hidden>@Text.T("The two passwords are not the same")</span>
+            @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "field-error" })
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">@Text.T("Register")</button>
+    </form>
+
+    <p class="form-card-footer">@Text.T("Already have an account?") <a asp-action="Login">@Text.T("Log in")</a></p>
+</div>

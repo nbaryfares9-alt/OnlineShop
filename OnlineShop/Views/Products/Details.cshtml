@@ -1,0 +1,153 @@
+@model Product
+@{
+    ViewData["Title"] = Model.Name;
+    string? role = Context.Session.GetString("Role");
+}
+
+<nav aria-label="@Text.T("Breadcrumb")">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">@Text.T("Catalog")</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index" asp-route-categoryId="@Model.CategoryId">@Text.T(Model.Category?.Name ?? "")</a></li>
+        <li class="breadcrumb-item active" aria-current="page"><bdi>@Model.Name</bdi></li>
+    </ol>
+</nav>
+
+<div class="details">
+    @* The pictures of the product. With more than one picture the customer moves between them
+       with the arrows or with the small pictures (wwwroot/js/site.js). *@
+    <div class="details-gallery">
+        <div class="details-image">
+            <img id="mainPicture" src="@Model.ImageUrl" alt="@Model.Name" />
+
+            @if (Model.MoreImages.Count > 0)
+            {
+                <button type="button" id="previousPicture" class="picture-arrow picture-arrow-previous" aria-label="@Text.T("Previous picture")">&#8249;</button>
+                <button type="button" id="nextPicture" class="picture-arrow picture-arrow-next" aria-label="@Text.T("Next picture")">&#8250;</button>
+            }
+        </div>
+
+        @if (Model.MoreImages.Count > 0)
+        {
+            <div class="picture-list">
+                <button type="button" class="picture-small active" data-picture="@Model.ImageUrl" aria-label="@Text.T("Picture {0}", 1)">
+                    <img src="@Model.ImageUrl" alt="" />
+                </button>
+
+                @for (int i = 0; i < Model.MoreImages.Count; i++)
+                {
+                    <button type="button" class="picture-small" data-picture="@Model.MoreImages[i].ImageUrl" aria-label="@Text.T("Picture {0}", i + 2)">
+                        <img src="@Model.MoreImages[i].ImageUrl" alt="" />
+                    </button>
+                }
+            </div>
+        }
+    </div>
+
+    @* The purchase panel: name, price, stock, quantity and the two buttons, together in one box *@
+    <div class="details-panel">
+        <a class="details-category" asp-action="Index" asp-route-categoryId="@Model.CategoryId">@Text.T(Model.Category?.Name ?? "")</a>
+        <h1 class="details-name"><bdi>@Model.Name</bdi></h1>
+
+        <div class="details-price">
+            @if (Model.HasActiveDiscount)
+            {
+                <span class="price-now price-sale">@Text.Price(Model.CurrentPrice)</span>
+                <span class="price-old"><span class="visually-hidden">@Text.T("Previous price:")</span> @Text.Price(Model.Price)</span>
+                <span class="discount-badge discount-badge-inline" dir="ltr">-@Model.DiscountPercent%</span>
+            }
+            else
+            {
+                <span class="price-now">@Text.Price(Model.Price)</span>
+            }
+        </div>
+
+        @if (Model.HasActiveDiscount)
+        {
+            <p class="details-saving">
+                @Text.T("You save {0}", Text.Price(Model.Price - Model.CurrentPrice)) &middot;
+                @Text.T("Discount until {0}", Text.Date(Model.DiscountEnd!.Value))
+            </p>
+            <p class="details-timer"><partial name="_DealTimer" model="Model" /></p>
+        }
+
+        @if (Model.IsInStock)
+        {
+            <p class="stock stock-line @(Model.StockQuantity <= 3 ? "stock-low" : "stock-in")">
+                @Text.T("In stock") &middot; @Text.T(Model.StockQuantity == 1 ? "{0} unit available" : "{0} units available", Model.StockQuantity)
+            </p>
+        }
+        else
+        {
+            <p class="stock stock-line stock-out">@Text.T("Out of Stock")</p>
+            <p class="text-muted">@Text.T("This product cannot be purchased right now.")</p>
+        }
+
+        @if (role == Roles.Admin)
+        {
+            @* The administrator does not buy. The place of the buttons has a link to the edit form. *@
+            <div class="buy-box">
+                <a class="btn btn-outline-dark btn-lg" asp-controller="AdminProducts" asp-action="Edit" asp-route-id="@Model.Id">@Text.T("Edit product")</a>
+            </div>
+        }
+        else if (Model.IsInStock)
+        {
+            @* "Add to Cart" sends a POST request to the cart.
+               "Buy Now" is a link (GET) to the checkout of this product only: /Checkout?productId=5&quantity=2.
+               The quantity is added to the link by wwwroot/js/site.js. *@
+            <form class="buy-box" asp-controller="Cart" asp-action="Add" method="post">
+                <input type="hidden" name="productId" value="@Model.Id" />
+                <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+
+                <div class="buy-row">
+                    <label for="quantity" class="form-label">@Text.T("Quantity")</label>
+                    <div class="quantity-picker">
+                        <button type="button" id="quantityMinus" class="btn btn-light" aria-label="@Text.T("One less")">&minus;</button>
+                        <input type="number" id="quantity" name="quantity" class="form-control"
+                               value="1" min="1" max="@Model.StockQuantity" required />
+                        <button type="button" id="quantityPlus" class="btn btn-light" aria-label="@Text.T("One more")">+</button>
+                    </div>
+                </div>
+
+                <div class="buy-buttons">
+                    <button type="submit" class="btn btn-primary btn-lg">@Text.T("Add to Cart")</button>
+                    <a id="buyNow" class="btn btn-dark btn-lg" asp-controller="Checkout" asp-action="Index"
+                       asp-route-productId="@Model.Id">@Text.T("Buy Now")</a>
+                </div>
+            </form>
+        }
+    </div>
+</div>
+
+@* Under the pictures and the purchase panel: the description and the specifications, side by side.
+   They are product data in English, so <bdi> keeps their own direction inside a Hebrew page. *@
+<div class="details-more">
+    <section aria-labelledby="descriptionTitle">
+        <h2 id="descriptionTitle">@Text.T("Description")</h2>
+        <p><bdi>@Model.Description</bdi></p>
+    </section>
+
+    <section aria-labelledby="specificationsTitle">
+        <h2 id="specificationsTitle">@Text.T("Specifications")</h2>
+
+        @* Every specification line is written as "Name: value" *@
+        <dl class="spec-list">
+            @foreach (string line in Model.GetSpecificationLines())
+            {
+                string[] parts = line.Split(':', 2);
+
+                <div>
+                    @if (parts.Length == 2)
+                    {
+                        <dt><bdi>@parts[0].Trim()</bdi></dt>
+                        <dd><bdi>@parts[1].Trim()</bdi></dd>
+                    }
+                    else
+                    {
+                        @* A line without a name: the text takes the whole row *@
+                        <dd><bdi>@line</bdi></dd>
+                    }
+                </div>
+            }
+        </dl>
+    </section>
+</div>

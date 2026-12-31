@@ -1,0 +1,168 @@
+@{
+    // Who is logged in? AccountController saved these values in the session.
+    string? userName = Context.Session.GetString("UserName");
+    string? role = Context.Session.GetString("Role");
+
+    // Number of units in the cart. CartService saves it in the session.
+    int cartCount = Context.Session.GetInt32("CartCount") ?? 0;
+
+    // The language and currency buttons bring the visitor back to this page
+    string currentUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<!DOCTYPE html>
+<html lang="@Text.Language" dir="@Text.Direction">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - TechNova</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    @* Hebrew is written from right to left: Bootstrap has a mirrored version of its styles for that *@
+    @if (Text.IsHebrew)
+    {
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
+    }
+    else
+    {
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    }
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @* Accessibility: a keyboard user can jump over the menu, straight to the content *@
+    <a class="skip-link" href="#main">@Text.T("Skip to the content")</a>
+
+    <header class="site-header">
+        @* ---------- First row: the logo, the search, the language and the currency, the account and the cart ---------- *@
+        <div class="container header-main">
+            <a class="header-logo" asp-controller="Home" asp-action="Index"><bdi>Tech<span>Nova</span></bdi></a>
+
+            @* Search from every page: a GET request to the catalog *@
+            <form class="header-search" asp-controller="Products" asp-action="Index" method="get" role="search">
+                <input type="search" name="search" class="form-control" placeholder="@Text.T("Search products")" aria-label="@Text.T("Search products")" />
+                <button type="submit" aria-label="@Text.T("Search")">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"
+                         stroke-linecap="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" />
+                    </svg>
+                </button>
+            </form>
+
+            <div class="header-tools">
+                @* The clock and the date of the shop. The server writes them, and wwwroot/js/site.js keeps the clock running. *@
+                <div class="header-clock" id="siteClock" aria-label="@Text.T("Date and time")">
+                    <bdi class="header-clock-time">@DateTime.Now.ToString("HH:mm")</bdi>
+                    <bdi class="header-clock-date">@(Text.IsHebrew ? DateTime.Now.ToString("dd.MM.yyyy") : DateTime.Now.ToString("MMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture))</bdi>
+                </div>
+
+                @* Language and currency. A POST request saves the choice in the session (SettingsController). *@
+                <form class="switch" asp-controller="Settings" asp-action="Language" method="post" aria-label="@Text.T("Language")">
+                    <input type="hidden" name="returnUrl" value="@currentUrl" />
+                    <button type="submit" name="language" value="en" class="@(Text.IsHebrew ? "" : "active")" lang="en" aria-label="English">EN</button>
+                    <button type="submit" name="language" value="he" class="@(Text.IsHebrew ? "active" : "")" lang="he" aria-label="עברית">עב</button>
+                </form>
+                <form class="switch" asp-controller="Settings" asp-action="Currency" method="post" aria-label="@Text.T("Currency")">
+                    <input type="hidden" name="returnUrl" value="@currentUrl" />
+                    <button type="submit" name="currency" value="USD" class="@(Text.IsShekel ? "" : "active")" aria-label="@Text.T("US dollar")">$</button>
+                    <button type="submit" name="currency" value="ILS" class="@(Text.IsShekel ? "active" : "")" aria-label="@Text.T("Israeli shekel")">₪</button>
+                </form>
+
+                @if (userName == null)
+                {
+                    <a class="header-link" asp-controller="Account" asp-action="Login">@Text.T("Log in")</a>
+                    <a class="btn btn-dark btn-sm" asp-controller="Account" asp-action="Register">@Text.T("Register")</a>
+                }
+                else
+                {
+                    <span class="header-user">@Text.T("Hello, {0}", userName)</span>
+                    @* Logging out is a POST request, because it changes the state on the server *@
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="btn btn-outline-dark btn-sm">@Text.T("Log out")</button>
+                    </form>
+                }
+
+                @if (role != Roles.Admin)
+                {
+                    <a class="header-cart" asp-controller="Cart" asp-action="Index" aria-label="@Text.T("Cart")">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="9" cy="20" r="1.5" /><circle cx="18" cy="20" r="1.5" />
+                            <path d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h9.3a1 1 0 0 0 1-.8L20.5 7H6" />
+                        </svg>
+                        <span class="cart-count">@cartCount</span>
+                    </a>
+                }
+            </div>
+        </div>
+
+        @* ---------- Second row: the pages of the shop and a link to every category ---------- *@
+        <nav class="header-menu" aria-label="@Text.T("Main menu")">
+            <div class="container">
+                <a asp-controller="Home" asp-action="Index">@Text.T("Home")</a>
+                <a asp-controller="Products" asp-action="Index">@Text.T("Catalog")</a>
+
+                @foreach (Category category in ViewBag.MenuCategories ?? new List<Category>())
+                {
+                    <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@category.Id">@Text.T(category.Name)</a>
+                }
+
+                <a class="header-menu-deals" asp-controller="Products" asp-action="Index" asp-route-onSaleOnly="true">@Text.T("Deals")</a>
+
+                @if (role == Roles.Customer)
+                {
+                    <a asp-controller="Orders" asp-action="Index">@Text.T("My orders")</a>
+                }
+                @if (role == Roles.Admin)
+                {
+                    <a class="header-menu-admin" asp-controller="AdminProducts" asp-action="Index">@Text.T("Admin")</a>
+                }
+            </div>
+        </nav>
+    </header>
+
+    <main id="main" class="container site-main">
+        @* One-time messages. A controller saves them in TempData before a redirect. *@
+        @* A success message pops up for a few seconds and disappears (wwwroot/js/site.js) *@
+        @if (TempData["Success"] != null)
+        {
+            <div id="popupMessage" class="popup-message" role="status">
+                <span class="popup-message-mark" aria-hidden="true">&#10003;</span>
+                <span>@TempData["Success"]</span>
+                <button type="button" id="popupMessageClose" class="popup-message-close" aria-label="@Text.T("Close the message")">&times;</button>
+            </div>
+        }
+        @* The first login of a new customer: confetti and a welcome card (wwwroot/js/site.js) *@
+        @if (TempData["Celebrate"] != null)
+        {
+            <div id="celebration" class="celebration" role="dialog" aria-modal="true" aria-labelledby="celebrationTitle">
+                <div class="celebration-card">
+                    <div class="celebration-gift" aria-hidden="true">&#127873;</div>
+                    <h2 id="celebrationTitle">@Text.T("Welcome to TechNova, {0}!", TempData["Celebrate"]!)</h2>
+                    <p>@Text.T("Your account is ready. Enjoy your shopping.")</p>
+                    <button type="button" id="celebrationClose" class="btn btn-primary btn-lg">@Text.T("Start shopping")</button>
+                </div>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger" role="alert">@TempData["Error"]</div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <span class="footer-brand">TechNova</span>
+            <span>&copy; @DateTime.Now.Year &middot; @Text.T("Student project") &middot; @Text.T("Introduction to Computer Communications")</span>
+        </div>
+    </footer>
+
+    @* The AI shopping assistant: a small button on every page that opens the chat *@
+    <partial name="_Assistant" />
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/assistant.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

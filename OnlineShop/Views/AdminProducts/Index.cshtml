@@ -1,0 +1,89 @@
+@model List<Product>
+@{
+    ViewData["Title"] = Text.T("Products");
+    ViewData["AdminPage"] = "Products";
+}
+
+<partial name="_AdminMenu" />
+
+<div class="section-head">
+    <h1 class="page-title">@Text.T("Products") (@Model.Count)</h1>
+    <a class="btn btn-primary" asp-action="Create">@Text.T("Add a product")</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table align-middle admin-table">
+        <thead>
+            <tr>
+                <th scope="col">@Text.T("Product")</th>
+                <th scope="col">@Text.T("Category")</th>
+                <th scope="col">@Text.T("Price")</th>
+                <th scope="col">@Text.T("Stock")</th>
+                <th scope="col">@Text.T("Add stock")</th>
+                <th scope="col">@Text.T("Actions")</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (Product product in Model)
+            {
+                <tr class="@(product.IsHidden ? "row-hidden" : "")">
+                    <td>
+                        <div class="cart-product">
+                            <img src="@product.ImageUrl" alt="" />
+                            <div>
+                                <bdi>@product.Name</bdi>
+                                @if (product.IsHidden)
+                                {
+                                    <span class="status status-hidden">@Text.T("Hidden")</span>
+                                }
+                            </div>
+                        </div>
+                    </td>
+                    <td>@Text.T(product.Category?.Name ?? "")</td>
+                    <td>
+                        @Text.Price(product.CurrentPrice)
+                        @if (product.HasActiveDiscount)
+                        {
+                            <div class="price-old">@Text.Price(product.Price)</div>
+                        }
+                    </td>
+                    <td>
+                        @if (product.IsInStock)
+                        {
+                            @product.StockQuantity
+                        }
+                        else
+                        {
+                            <span class="stock stock-out">0</span>
+                        }
+                    </td>
+                    <td>
+                        @* Stock replenishment: adds units to the stock *@
+                        <form class="quantity-form" asp-action="AddStock" method="post">
+                            <input type="hidden" name="id" value="@product.Id" />
+                            <input type="number" name="amount" class="form-control quantity-input" min="1" max="10000" required
+                                   placeholder="+" aria-label="@Text.T("Units to add to {0}", product.Name)" />
+                            <button type="submit" class="btn btn-outline-dark btn-sm">@Text.T("Add")</button>
+                        </form>
+                    </td>
+                    <td>
+                        <div class="admin-actions">
+                            <a class="btn btn-outline-dark btn-sm" asp-action="Edit" asp-route-id="@product.Id">@Text.T("Edit")</a>
+
+                            <form asp-action="ToggleHidden" method="post">
+                                <input type="hidden" name="id" value="@product.Id" />
+                                <button type="submit" class="btn btn-outline-dark btn-sm">@Text.T(product.IsHidden ? "Show" : "Hide")</button>
+                            </form>
+
+                            @* data-confirm: wwwroot/js/site.js asks the question before the form is sent *@
+                            <form asp-action="Remove" method="post" data-confirm="@Text.T("Remove {0} from the shop? Previous orders are kept.", product.Name)">
+                                <input type="hidden" name="id" value="@product.Id" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm">@Text.T("Remove")</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,10 @@
+@{
+    ViewData["Title"] = Text.T("Error");
+}
+
+<div class="message-page">
+    <div class="message-code">@ViewBag.Code</div>
+    <h1>@Text.T("Something went wrong")</h1>
+    <p>@Text.T("The request could not be completed. Nothing was changed. Please try again.")</p>
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">@Text.T("Back to the home page")</a>
+</div>

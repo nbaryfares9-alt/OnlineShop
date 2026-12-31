@@ -1,0 +1,122 @@
+@model CatalogViewModel
+@{
+    ViewData["Title"] = Text.T("Catalog");
+}
+
+<h1 class="page-title">@Text.T("Catalog")</h1>
+
+@if (Model.Warning != null)
+{
+    <div class="alert alert-warning" role="alert">@Model.Warning</div>
+}
+
+@* ---------- Categories: a row of pictures that scrolls sideways. Each one is a radio button of the
+   filters form (form="filtersForm"); wwwroot/js/site.js sends the form as soon as one is chosen. ---------- *@
+<fieldset class="category-strip">
+    <legend class="visually-hidden">@Text.T("Category")</legend>
+
+    <label class="category-choice">
+        <input type="radio" name="categoryId" value="" form="filtersForm" checked="@(Model.CategoryId == null)" />
+        @* "All categories" has no picture of its own: it shows the pictures of the first four categories *@
+        <span class="category-choice-all" aria-hidden="true">
+            @foreach (Category category in Model.Categories.Where(c => c.Products.Count > 0).Take(4))
+            {
+                <img src="@category.Products[0].ImageUrl" alt="" />
+            }
+        </span>
+        <span class="category-choice-name">@Text.T("All categories")</span>
+        <span class="category-choice-count">@Text.T("{0} products", Model.Categories.Sum(c => c.Products.Count))</span>
+    </label>
+
+    @foreach (Category category in Model.Categories)
+    {
+        <label class="category-choice">
+            <input type="radio" name="categoryId" value="@category.Id" form="filtersForm" checked="@(category.Id == Model.CategoryId)" />
+            @if (category.Products.Count > 0)
+            {
+                <img src="@category.Products[0].ImageUrl" alt="" />
+            }
+            <span class="category-choice-name">@Text.T(category.Name)</span>
+            <span class="category-choice-count">@Text.T("{0} products", category.Products.Count)</span>
+        </label>
+    }
+</fieldset>
+
+@* ---------- Search and filters: one bar above the products. It is one GET form:
+   the choices are in the address, so they can be shared. ---------- *@
+<form id="filtersForm" class="filters" asp-action="Index" method="get" aria-label="@Text.T("Search and filters")">
+    <div class="filter-field filter-field-search">
+        <label for="search" class="form-label">@Text.T("Search")</label>
+        <input type="search" id="search" name="search" class="form-control" value="@Model.Search"
+               placeholder="@Text.T("Name, category or keyword")" />
+    </div>
+
+    <fieldset class="filter-field">
+        <legend class="form-label">@Text.T("Price range") (@Text.CurrencySymbol)</legend>
+        <div class="price-range">
+            @* The sign of the chosen currency ($ or ₪) is shown inside each field *@
+            <div class="money-field">
+                <span class="money-sign" aria-hidden="true">@Text.CurrencySymbol</span>
+                <input type="number" name="minPrice" class="form-control" value="@Model.MinPrice" min="0" step="0.01"
+                       placeholder="@Text.T("Min")" aria-label="@Text.T("Minimum price")" />
+            </div>
+            <div class="money-field">
+                <span class="money-sign" aria-hidden="true">@Text.CurrencySymbol</span>
+                <input type="number" name="maxPrice" class="form-control" value="@Model.MaxPrice" min="0" step="0.01"
+                       placeholder="@Text.T("Max")" aria-label="@Text.T("Maximum price")" />
+            </div>
+        </div>
+    </fieldset>
+
+    @* wwwroot/js/site.js sends the form as soon as another order is chosen *@
+    <div class="filter-field">
+        <label for="sort" class="form-label">@Text.T("Sort by")</label>
+        <select id="sort" name="sort" class="form-select">
+            <option value="">@Text.T("Category and name")</option>
+            <option value="price_asc" selected="@(Model.Sort == "price_asc")">@Text.T("Price: low to high")</option>
+            <option value="price_desc" selected="@(Model.Sort == "price_desc")">@Text.T("Price: high to low")</option>
+            <option value="popular" selected="@(Model.Sort == "popular")">@Text.T("Popularity")</option>
+        </select>
+    </div>
+
+    <div class="filter-checks">
+        <div class="form-check">
+            <input type="checkbox" id="inStockOnly" name="inStockOnly" value="true" class="form-check-input" checked="@Model.InStockOnly" />
+            <label for="inStockOnly" class="form-check-label">@Text.T("In stock only")</label>
+        </div>
+        <div class="form-check">
+            <input type="checkbox" id="onSaleOnly" name="onSaleOnly" value="true" class="form-check-input" checked="@Model.OnSaleOnly" />
+            <label for="onSaleOnly" class="form-check-label">@Text.T("With a discount only")</label>
+        </div>
+    </div>
+
+    <div class="filter-buttons">
+        <button type="submit" class="btn btn-primary">@Text.T("Apply filters")</button>
+        <a class="btn btn-outline-dark" asp-action="Index">@Text.T("Clear all")</a>
+    </div>
+</form>
+
+@* ---------- Results ---------- *@
+<div>
+    <p class="result-count" role="status">
+        <strong>@Model.Products.Count</strong> @Text.T(Model.Products.Count == 1 ? "product found" : "products found")
+    </p>
+
+    @if (Model.Products.Count == 0)
+    {
+        <div class="empty-state">
+            <h2>@Text.T("No products match your search")</h2>
+            <p>@Text.T("Try another word, a wider price range, or clear the filters.")</p>
+            <a class="btn btn-outline-dark" asp-action="Index">@Text.T("Clear all")</a>
+        </div>
+    }
+    else
+    {
+        <div class="product-grid">
+            @foreach (Product product in Model.Products)
+            {
+                <partial name="_ProductCard" model="product" />
+            }
+        </div>
+    }
+</div>

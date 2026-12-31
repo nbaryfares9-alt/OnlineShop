@@ -1,0 +1,43 @@
+@model List<Order>
+@{
+    ViewData["Title"] = Text.T("My orders");
+}
+
+<h1 class="page-title">@Text.T("My orders")</h1>
+
+@if (Model.Count == 0)
+{
+    <div class="empty-state">
+        <h2>@Text.T("You have no orders yet")</h2>
+        <p>@Text.T("After your first purchase, the order and its status will be shown here.")</p>
+        <a class="btn btn-primary" asp-controller="Products" asp-action="Index">@Text.T("Browse the catalog")</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">@Text.T("Order")</th>
+                    <th scope="col">@Text.T("Date")</th>
+                    <th scope="col">@Text.T("Products")</th>
+                    <th scope="col">@Text.T("Status")</th>
+                    <th scope="col" class="text-end">@Text.T("Total")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (Order order in Model)
+                {
+                    <tr>
+                        <td><a asp-action="Details" asp-route-id="@order.Id">@Text.T("Order #{0}", order.Id)</a></td>
+                        <td>@Text.Date(order.CreatedAt)</td>
+                        <td><bdi>@string.Join(", ", order.Items.Select(i => i.ProductName))</bdi></td>
+                        <td><span class="status status-@order.Status.ToString().ToLower()">@Text.T(order.Status.ToString())</span></td>
+                        <td class="text-end">@Text.Price(order.Total)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

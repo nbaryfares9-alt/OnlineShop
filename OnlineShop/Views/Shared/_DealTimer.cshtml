@@ -1,0 +1,24 @@
+@model Product
+
+@* A small countdown for a product with a discount: the time until the discount ends.
+   A discount is valid until the end of its last day. The server writes the time that is left now,
+   and wwwroot/js/site.js counts it down every second. *@
+@if (Model.HasActiveDiscount)
+{
+    DateTime end = Model.DiscountEnd!.Value.Date.AddDays(1);
+    TimeSpan left = end - DateTime.Now;
+
+    // "6 days and 03:12:45". In Hebrew the word "and" is one letter that is joined to the hours: 6 ימים ו-03:12:45
+    string dayAnd = Text.T("day and") + (Text.IsHebrew ? "" : " ");
+    string daysAnd = Text.T("days and") + (Text.IsHebrew ? "" : " ");
+
+    <span class="deal-timer" data-deal-end="@end.ToString("yyyy-MM-ddTHH:mm:ss")"
+          data-day="@dayAnd" data-days="@daysAnd" data-ended="@Text.T("The deal has ended")">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"
+             stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
+        </svg>
+        <span class="deal-timer-label">@Text.T("Ends in")</span>
+        <bdi class="deal-timer-time">@(left.Days > 0 ? left.Days + " " + (left.Days == 1 ? dayAnd : daysAnd) : "")@left.ToString(@"hh\:mm\:ss")</bdi>
+    </span>
+}

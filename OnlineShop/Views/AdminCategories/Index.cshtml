@@ -1,0 +1,49 @@
+@model List<Category>
+@{
+    ViewData["Title"] = Text.T("Categories");
+    ViewData["AdminPage"] = "Categories";
+}
+
+<partial name="_AdminMenu" />
+
+<h1 class="page-title">@Text.T("Categories") (@Model.Count)</h1>
+
+<form class="inline-form" asp-action="Create" method="post">
+    <label for="newName" class="form-label">@Text.T("New category")</label>
+    <input type="text" id="newName" name="name" class="form-control" maxlength="40" required placeholder="@Text.T("For example: Tablets")" />
+    <button type="submit" class="btn btn-primary">@Text.T("Add")</button>
+</form>
+
+<div class="table-responsive">
+    <table class="table align-middle admin-table">
+        <thead>
+            <tr>
+                <th scope="col">@Text.T("Name")</th>
+                <th scope="col">@Text.T("Products")</th>
+                <th scope="col">@Text.T("Actions")</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (Category category in Model)
+            {
+                <tr>
+                    <td>
+                        <form class="inline-form" asp-action="Rename" method="post">
+                            <input type="hidden" name="id" value="@category.Id" />
+                            <input type="text" name="name" class="form-control" value="@category.Name" maxlength="40" required
+                                   aria-label="@Text.T("Name of the category {0}", category.Name)" />
+                            <button type="submit" class="btn btn-outline-dark btn-sm">@Text.T("Rename")</button>
+                        </form>
+                    </td>
+                    <td>@category.Products.Count</td>
+                    <td>
+                        <form asp-action="Delete" method="post" data-confirm="@Text.T("Delete the category {0}?", category.Name)">
+                            <input type="hidden" name="id" value="@category.Id" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm">@Text.T("Delete")</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,43 @@
+@* The AI shopping assistant. It is part of the layout, so it is on every page.
+   The button can be dragged to another place on the page. A click opens the chat.
+   The code is in wwwroot/js/assistant.js. *@
+
+<button type="button" id="assistantButton" class="assistant-button"
+        aria-label="@Text.T("Open the AI shopping assistant")" aria-expanded="false" aria-controls="assistantPanel">
+    <span aria-hidden="true">AI</span>
+</button>
+
+@* The data- attributes hold the texts that assistant.js writes, in the language of the page *@
+<section id="assistantPanel" class="assistant-panel" aria-label="@Text.T("AI shopping assistant")" hidden
+         data-thinking="@Text.T("Thinking...")"
+         data-in-stock="@Text.T("In stock:")"
+         data-out-of-stock="@Text.T("Out of Stock")"
+         data-unreachable="@Text.T("The assistant could not be reached. You can keep using the shop as usual.")">
+    <div class="assistant-header">
+        <div>
+            <div class="assistant-title">@Text.T("TechNova assistant")</div>
+            <div class="assistant-subtitle">@Text.T("Answers from the shop's own products")</div>
+        </div>
+        <button type="button" id="assistantClose" class="btn-close btn-close-white" aria-label="@Text.T("Close the assistant")"></button>
+    </div>
+
+    @* aria-live: a screen reader reads every new message *@
+    <div id="assistantMessages" class="assistant-messages" aria-live="polite">
+        <div class="chat-message chat-assistant">
+            @Text.T("Hello! Ask me about the products of the shop. For example:")
+            <ul class="chat-examples">
+                <li>@Text.T("Laptop under $800 with 16 GB RAM")</li>
+                <li>@Text.T("Compare Sony WH-1000XM5 and Sony WH-1000XM4")</li>
+                <li>@Text.T("Is the PlayStation 5 in stock?")</li>
+            </ul>
+        </div>
+    </div>
+
+    @* JavaScript sends the question as JSON to /Assistant/Ask. The page is not reloaded. *@
+    <form id="assistantForm" class="assistant-form" autocomplete="off">
+        @Html.AntiForgeryToken()
+        <label for="assistantInput" class="visually-hidden">@Text.T("Your question")</label>
+        <input type="text" id="assistantInput" class="form-control" maxlength="300" placeholder="@Text.T("Ask about a product...")" />
+        <button type="submit" id="assistantSend" class="btn btn-primary">@Text.T("Send")</button>
+    </form>
+</section>

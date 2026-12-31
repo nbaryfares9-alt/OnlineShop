@@ -1,0 +1,10 @@
+@{
+    ViewData["Title"] = Text.T("Not found");
+}
+
+<div class="message-page">
+    <div class="message-code">404</div>
+    <h1>@Text.T("Not found")</h1>
+    <p>@ViewBag.Message</p>
+    <a class="btn btn-primary" asp-controller="Products" asp-action="Index">@Text.T("Back to the catalog")</a>
+</div>

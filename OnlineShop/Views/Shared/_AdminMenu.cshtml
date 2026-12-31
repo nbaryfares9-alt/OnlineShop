@@ -1,0 +1,21 @@
+@* The menu of the administrator's area. Every admin page sets ViewData["AdminPage"]. *@
+@{
+    string page = ViewData["AdminPage"] as string ?? "";
+}
+
+<nav aria-label="@Text.T("Administration")">
+    <ul class="nav nav-pills admin-menu">
+        <li class="nav-item">
+            <a class="nav-link @(page == "Products" ? "active" : "")" asp-controller="AdminProducts" asp-action="Index">@Text.T("Products")</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(page == "Categories" ? "active" : "")" asp-controller="AdminCategories" asp-action="Index">@Text.T("Categories")</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(page == "Orders" ? "active" : "")" asp-controller="AdminOrders" asp-action="Index">@Text.T("Orders")</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(page == "Customers" ? "active" : "")" asp-controller="AdminCustomers" asp-action="Index">@Text.T("Customers")</a>
+        </li>
+    </ul>
+</nav>

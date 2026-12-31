@@ -1,0 +1,65 @@
+@model Product
+@{
+    string? role = Context.Session.GetString("Role");
+
+    // After "Add to Cart" the customer comes back to the page he or she is on now
+    string currentUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+@* One product card. The home page and the catalog use it. *@
+<article class="product-card">
+    <a class="product-card-image" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id">
+        <img src="@Model.ImageUrl" alt="@Model.Name" loading="lazy" />
+        @if (Model.HasActiveDiscount)
+        {
+            <span class="discount-badge" dir="ltr">-@Model.DiscountPercent%</span>
+        }
+    </a>
+
+    <div class="product-card-body">
+        <div class="product-category">@Text.T(Model.Category?.Name ?? "")</div>
+
+        <h3 class="product-name">
+            <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id"><bdi>@Model.Name</bdi></a>
+        </h3>
+
+        <div class="product-price">
+            @if (Model.HasActiveDiscount)
+            {
+                <span class="price-now price-sale">@Text.Price(Model.CurrentPrice)</span>
+                <span class="price-old"><span class="visually-hidden">@Text.T("Previous price:")</span> @Text.Price(Model.Price)</span>
+            }
+            else
+            {
+                <span class="price-now">@Text.Price(Model.Price)</span>
+            }
+        </div>
+
+        <partial name="_DealTimer" model="Model" />
+
+        @if (Model.IsInStock)
+        {
+            @* The last units are written in orange, so the customer notices them *@
+            <div class="stock @(Model.StockQuantity <= 3 ? "stock-low" : "stock-in")">
+                @Text.T("In stock") &middot; @Text.T(Model.StockQuantity == 1 ? "{0} unit available" : "{0} units available", Model.StockQuantity)
+            </div>
+
+            @if (role != Roles.Admin)
+            {
+                <div class="product-actions">
+                    <form asp-controller="Cart" asp-action="Add" method="post">
+                        <input type="hidden" name="productId" value="@Model.Id" />
+                        <input type="hidden" name="returnUrl" value="@currentUrl" />
+                        <button type="submit" class="btn btn-primary">@Text.T("Add to Cart")</button>
+                    </form>
+                    <a class="btn btn-outline-dark" asp-controller="Checkout" asp-action="Index" asp-route-productId="@Model.Id">@Text.T("Buy Now")</a>
+                </div>
+            }
+        }
+        else
+        {
+            @* Out of stock: no buttons, so the product cannot be purchased. The server checks it again anyway. *@
+            <div class="stock stock-out">@Text.T("Out of Stock")</div>
+        }
+    </div>
+</article>

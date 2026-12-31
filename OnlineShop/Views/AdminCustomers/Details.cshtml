@@ -1,0 +1,52 @@
+@model User
+@{
+    ViewData["Title"] = Model.FullName;
+    ViewData["AdminPage"] = "Customers";
+}
+
+<partial name="_AdminMenu" />
+
+<nav aria-label="@Text.T("Breadcrumb")">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">@Text.T("Customers")</a></li>
+        <li class="breadcrumb-item active" aria-current="page"><bdi>@Model.FullName</bdi></li>
+    </ol>
+</nav>
+
+<h1 class="page-title"><bdi>@Model.FullName</bdi></h1>
+<p class="text-muted"><bdi>@Model.Email</bdi> &middot; @Text.T("registered on {0}", Text.Date(Model.RegisteredAt))</p>
+
+<h2 class="section-title">@Text.T("Order history") (@Model.Orders.Count)</h2>
+
+@if (Model.Orders.Count == 0)
+{
+    <p>@Text.T("This customer has not ordered anything yet.")</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle admin-table">
+            <thead>
+                <tr>
+                    <th scope="col">@Text.T("Order")</th>
+                    <th scope="col">@Text.T("Date")</th>
+                    <th scope="col">@Text.T("Products")</th>
+                    <th scope="col">@Text.T("Status")</th>
+                    <th scope="col" class="text-end">@Text.T("Total")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (Order order in Model.Orders.OrderByDescending(o => o.CreatedAt))
+                {
+                    <tr>
+                        <td><a asp-controller="AdminOrders" asp-action="Details" asp-route-id="@order.Id">@Text.T("Order #{0}", order.Id)</a></td>
+                        <td>@Text.DateAndTime(order.CreatedAt)</td>
+                        <td><bdi>@string.Join(", ", order.Items.Select(i => i.ProductName))</bdi></td>
+                        <td><span class="status status-@order.Status.ToString().ToLower()">@Text.T(order.Status.ToString())</span></td>
+                        <td class="text-end">@Text.Price(order.Total)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

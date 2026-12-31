@@ -1,0 +1,2548 @@
+/* ==========================================================================
+   TechNova - the style of the whole site (Bootstrap is loaded before this file)
+
+   1. Colors and basics
+   2. Header and footer
+   3. Buttons, forms and messages
+   4. Home page
+   5. Product cards
+   6. Catalog
+   7. Product page
+   8. Cart, checkout and orders
+   9. Log in and register
+   10. Administration
+   11. AI assistant
+   12. Small screens
+   ========================================================================== */
+
+
+/* ---------- 1. Colors and basics ---------- */
+
+:root {
+    --ink: #14151a;          /* text and dark surfaces */
+    --muted: #646a76;        /* secondary text */
+    --line: #e4e6ec;         /* borders */
+    --surface: #f1f2f6;      /* page background */
+    --card: #ffffff;
+    --brand: #3a35e8;        /* ultramarine: buttons and links */
+    --brand-dark: #2924bd;
+    --brand-tint: #ececff;   /* a very light ultramarine: table headers and highlighted rows */
+    --label: #ffd53d;        /* the yellow of a shelf price label: discounts and "best seller" */
+    --sale: #c62828;         /* discount prices and errors */
+    --ok: #18794e;           /* in stock */
+    --low: #b45309;          /* the last units */
+    --radius: 20px;          /* cards */
+    --radius-big: 28px;      /* the large tiles of the home page */
+    --shadow: 0 1px 2px rgba(20, 21, 26, 0.05), 0 12px 32px rgba(20, 21, 26, 0.08);
+}
+
+/* The font of the site: Rubik, kept in wwwroot/fonts. One file for English and one for Hebrew;
+   the browser downloads only the one the page needs. */
+@font-face {
+    font-family: "Rubik";
+    font-weight: 300 900;
+    font-display: swap;
+    src: url("../fonts/rubik-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+2215;
+}
+
+@font-face {
+    font-family: "Rubik";
+    font-weight: 300 900;
+    font-display: swap;
+    src: url("../fonts/rubik-hebrew.woff2") format("woff2");
+    unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+
+/* Moving to another page: the old page fades into the new one (in browsers that support it) */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+html {
+    font-size: 16px;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;       /* keeps the footer at the bottom of a short page */
+    background: var(--surface);
+    color: var(--ink);
+    font-family: "Rubik", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
+
+a {
+    color: var(--brand);
+}
+
+a:hover {
+    color: var(--brand-dark);
+}
+
+h1, h2, h3 {
+    letter-spacing: -0.02em;
+}
+
+/* Accessibility: a clear outline on the element the keyboard is on */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid var(--brand);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+/* Accessibility: the link is shown only when the keyboard reaches it */
+.skip-link {
+    position: absolute;
+    inset-inline-start: 12px;
+    top: -60px;
+    z-index: 2000;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: #fff;
+}
+
+.skip-link:focus {
+    top: 12px;
+    color: #fff;
+}
+
+.site-main {
+    flex: 1;
+    padding-top: 28px;
+    padding-bottom: 64px;
+}
+
+.page-title {
+    margin-bottom: 22px;
+    font-size: 2.4rem;
+    font-weight: 800;
+}
+
+.section-title {
+    margin: 0 0 18px;
+    font-size: 1.7rem;
+    font-weight: 800;
+}
+
+.section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+section + section {
+    margin-top: 48px;
+}
+
+
+/* Right to left (Hebrew): the distances in this file are written as "inline-start" and "inline-end"
+   instead of left and right, so every rule works in both directions. */
+
+/* ---------- 2. Header and footer ---------- */
+
+/* The header: a white block across the top of the page, with two rows. It scrolls away with the page. */
+.site-header {
+    position: relative;
+    z-index: 100;
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+}
+
+/* ----- First row: logo, search, tools ----- */
+.header-main {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding-top: 16px;
+    padding-bottom: 12px;
+}
+
+.header-logo {
+    flex: none;
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.header-logo span {
+    color: var(--brand);
+}
+
+/* The search takes all the free space. Its round button sits inside the field, at its end. */
+.header-search {
+    position: relative;
+    flex: 1;
+}
+
+.header-search .form-control {
+    height: 50px;
+    padding-inline: 22px 58px;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: #fff;
+}
+
+.header-search .form-control:focus {
+    border-color: var(--brand);
+}
+
+.header-search button {
+    position: absolute;
+    top: 5px;
+    inset-inline-end: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--brand);
+    color: #fff;
+}
+
+.header-search button:hover {
+    background: var(--brand-dark);
+}
+
+.header-tools {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+}
+
+/* The clock: the hour, and under it the date in small letters */
+.header-clock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 6px;
+    line-height: 1.15;
+}
+
+.header-clock-time {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.header-clock-date {
+    color: var(--muted);
+    font-size: 0.74rem;
+    white-space: nowrap;
+}
+
+.header-tools .btn {
+    padding: 6px 14px;
+}
+
+.header-link {
+    padding: 0 4px;
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.header-link:hover {
+    color: var(--brand);
+}
+
+.header-user {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+/* The cart: a round button with the icon, and the number of units on its corner */
+.header-cart {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink);
+}
+
+.header-cart:hover {
+    background: var(--brand-tint);
+    color: var(--brand);
+}
+
+.header-cart .cart-count {
+    position: absolute;
+    top: -4px;
+    inset-inline-end: -4px;
+    margin: 0;
+}
+
+/* ----- Second row: the pages and the categories ----- */
+.header-menu .container {
+    display: flex;
+    /* When the links do not fit in one row (a narrow window, or many categories), they continue on a second row */
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px;
+    padding-bottom: 10px;
+}
+
+.header-menu a {
+    flex: none;
+    padding: 6px 11px;
+    border-radius: 999px;
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.header-menu a:hover {
+    background: var(--surface);
+}
+
+.header-menu .header-menu-deals {
+    color: var(--sale);
+    font-weight: 700;
+}
+
+.header-menu .header-menu-admin {
+    color: var(--brand);
+    font-weight: 700;
+}
+
+/* A switch: two choices in one rounded box. The chosen one is white. */
+.switch {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--surface);
+}
+
+.switch button {
+    min-width: 34px;
+    padding: 3px 10px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.switch button:hover {
+    color: var(--ink);
+}
+
+.switch button.active {
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(20, 21, 26, 0.18);
+}
+
+/* The number of units sits on the corner of the cart icon */
+.cart-count {
+    display: inline-block;
+    min-width: 20px;
+    margin-top: -16px;
+    margin-inline-start: -14px;
+    padding: 0 5px;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.site-footer {
+    padding: 22px 0;
+    background: var(--ink);
+    color: #cbd2dc;
+    font-size: 0.9rem;
+}
+
+.site-footer .container {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.footer-brand {
+    font-weight: 800;
+    color: #fff;
+}
+
+
+/* ---------- 3. Buttons, forms and messages ---------- */
+
+.btn {
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.btn-light {
+    background: #fff;
+    border-color: #fff;
+    color: var(--ink);
+}
+
+.btn-lg {
+    padding: 12px 20px;
+    font-size: 1.05rem;
+}
+
+.btn-primary {
+    background: var(--brand);
+    border-color: var(--brand);
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+    background: var(--brand-dark) !important;
+    border-color: var(--brand-dark) !important;
+}
+
+.form-control,
+.form-select {
+    border-color: #cfd4dc;
+    border-radius: 12px;
+}
+
+.form-label,
+legend.form-label {
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* The text of a validation error, under its field */
+.field-error {
+    display: block;
+    margin-top: 4px;
+    color: var(--sale);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.field-error:empty,
+.field-error[hidden] {
+    display: none;
+}
+
+/* A success message: a small card that drops in at the top of the page and leaves after a few seconds */
+.popup-message {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    z-index: 1500;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: min(520px, calc(100% - 32px));
+    padding: 12px 14px;
+    border-radius: 18px;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 500;
+    box-shadow: 0 12px 32px rgba(20, 21, 26, 0.3);
+    transform: translateX(-50%);
+    animation: popup-message-in 0.35s ease-out;
+}
+
+.popup-message-mark {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--label);
+    color: var(--ink);
+    font-weight: 800;
+    line-height: 28px;
+    text-align: center;
+}
+
+.popup-message-close {
+    flex: none;
+    border: 0;
+    background: transparent;
+    color: #b9bdc7;
+    font-size: 1.3rem;
+    line-height: 1;
+}
+
+.popup-message-close:hover {
+    color: #fff;
+}
+
+@keyframes popup-message-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -30px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .popup-message {
+        animation: none;
+    }
+}
+
+/* The welcome celebration of a new customer: a card in the middle of the page, with falling confetti */
+.celebration {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(20, 21, 26, 0.55);
+    overflow: hidden;
+}
+
+.celebration-card {
+    position: relative;
+    z-index: 1;
+    max-width: 460px;
+    padding: 36px 32px 32px;
+    border-radius: var(--radius-big);
+    background: #fff;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(20, 21, 26, 0.35);
+    animation: celebration-card-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.celebration-gift {
+    font-size: 4rem;
+    line-height: 1;
+    animation: celebration-gift-shake 0.9s ease-in-out 0.4s 2;
+}
+
+.celebration-card h2 {
+    margin: 14px 0 8px;
+    font-size: 1.9rem;
+    font-weight: 800;
+}
+
+.celebration-card p {
+    margin-bottom: 22px;
+    color: var(--muted);
+}
+
+.confetti {
+    position: absolute;
+    top: -24px;
+    border-radius: 2px;
+    opacity: 0;
+    animation: confetti-fall linear forwards;
+}
+
+@keyframes confetti-fall {
+    0% {
+        opacity: 1;
+        transform: translateY(0) rotate(0deg);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(110vh) rotate(720deg);
+    }
+}
+
+@keyframes celebration-card-in {
+    from {
+        opacity: 0;
+        transform: scale(0.7);
+    }
+}
+
+@keyframes celebration-gift-shake {
+    25% { transform: rotate(-12deg); }
+    75% { transform: rotate(12deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .celebration-card,
+    .celebration-gift {
+        animation: none;
+    }
+}
+
+/* Register page: the strength bar of the password and the list of rules */
+.password-strength {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.password-strength[hidden] {
+    display: none;
+}
+
+.password-strength-bar {
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--line);
+    overflow: hidden;
+}
+
+.password-strength-bar span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.2s, background 0.2s;
+}
+
+.password-strength.weak .password-strength-bar span   { width: 33%;  background: var(--sale); }
+.password-strength.medium .password-strength-bar span { width: 66%;  background: var(--low); }
+.password-strength.strong .password-strength-bar span { width: 100%; background: var(--ok); }
+
+.password-strength.weak   { color: var(--sale); }
+.password-strength.medium { color: var(--low); }
+.password-strength.strong { color: var(--ok); }
+
+.password-rules {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 12px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+/* A grey dot before a rule; a green V when the rule is met */
+.password-rules li::before {
+    content: "\2022";
+    display: inline-block;
+    width: 1.2em;
+}
+
+.password-rules li.met {
+    color: var(--ok);
+}
+
+.password-rules li.met::before {
+    content: "\2713";
+    font-weight: 700;
+}
+
+/* A password field with the "Show" button inside it */
+.password-field {
+    position: relative;
+}
+
+.password-field .form-control {
+    padding-inline-end: 76px;
+}
+
+/* The green V and the red mark move aside, so the "Show" button does not cover them */
+.password-field .form-control.is-valid,
+.password-field .form-control.is-invalid {
+    padding-inline-end: 110px;
+    background-position: right 78px center;
+}
+
+[dir="rtl"] .password-field .form-control.is-valid,
+[dir="rtl"] .password-field .form-control.is-invalid {
+    background-position: left 78px center;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 6px;
+    padding: 3px 10px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+    transform: translateY(-50%);
+}
+
+.alert {
+    border: 0;
+    border-radius: 12px;
+}
+
+/* Html.ValidationSummary draws an empty box when there are no errors: it is hidden */
+.validation-summary-valid {
+    display: none;
+}
+
+.validation-summary-errors ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.breadcrumb {
+    font-size: 0.9rem;
+}
+
+/* A friendly box for "nothing here yet" */
+.empty-state {
+    padding: 56px 24px;
+    border: 1px dashed #cfd4dc;
+    border-radius: var(--radius);
+    background: var(--card);
+    text-align: center;
+}
+
+.empty-state h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.empty-state p {
+    color: var(--muted);
+}
+
+/* The pages for status codes 403, 404 and 500 */
+.message-page {
+    max-width: 520px;
+    margin: 48px auto;
+    text-align: center;
+}
+
+.message-code {
+    font-size: 5rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--brand);
+}
+
+.message-page p {
+    color: var(--muted);
+}
+
+/* Order status and "Hidden" labels */
+.status {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    vertical-align: middle;
+}
+
+.status-pending    { background: #fff1c9; color: #6b4a00; }
+.status-processing { background: #dbe7ff; color: #173a9c; }
+.status-shipped    { background: #e6dcff; color: #45249c; }
+.status-delivered  { background: #d5f2e2; color: #0f5c3a; }
+.status-hidden     { background: #e5e7eb; color: #374151; }
+
+
+/* ---------- 4. Home page ---------- */
+
+/* The welcome of the home page: a light box with the headline and the two buttons, in the middle */
+.welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 56px 32px;
+    border-radius: var(--radius-big);
+    background: linear-gradient(135deg, #fff 40%, var(--brand-tint) 100%);
+    text-align: center;
+}
+
+/* The small greeting above the headline */
+.welcome .welcome-count {
+    margin: 22px 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+.welcome-count strong {
+    color: var(--ink);
+}
+
+.welcome-hello {
+    margin-bottom: 16px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: var(--brand-tint);
+    color: var(--brand-dark);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.welcome h1 {
+    margin-bottom: 14px;
+    font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+}
+
+.welcome p {
+    max-width: 48ch;
+    margin-bottom: 28px;
+    color: var(--muted);
+    font-size: 1.1rem;
+}
+
+.welcome-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* Under the welcome: the best seller, the biggest discount and the most searched product */
+.highlights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.highlights + section {
+    margin-top: 48px;
+}
+
+.highlight {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 56px 24px 22px;
+    border-radius: var(--radius-big);
+    background: var(--card);
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.highlight:hover {
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    transform: translateY(-4px);
+}
+
+.highlight img {
+    display: block;
+    width: 100%;
+    height: 170px;
+    margin-bottom: 14px;
+    object-fit: contain;
+}
+
+.highlight-name {
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.highlight-price {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+.highlight-price .price-old {
+    font-size: 0.95rem;
+    font-weight: 400;
+}
+
+/* A yellow label, like the price labels on the shelf of an electronics shop */
+.shelf-label {
+    position: absolute;
+    top: 18px;
+    inset-inline-start: 18px;
+    z-index: 1;
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: var(--label);
+    color: var(--ink);
+    font-size: 0.85rem;
+    font-weight: 700;
+    transform: rotate(-3deg);
+}
+
+/* The invitation to the AI assistant */
+.assistant-invite {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding: 32px 40px;
+    border-radius: var(--radius-big);
+    background: var(--brand);
+    color: #fff;
+}
+
+.assistant-invite h2 {
+    margin-bottom: 6px;
+    font-size: 1.7rem;
+    font-weight: 800;
+}
+
+.assistant-invite p {
+    max-width: 52ch;
+    margin: 0;
+    color: #dcdcff;
+}
+
+/* The two doors of the home page: the deals and the most popular products */
+.home-doors {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.home-door {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 240px;
+    padding: 36px 40px;
+    border-radius: var(--radius-big);
+    text-decoration: none;
+    transition: transform 0.2s;
+}
+
+.home-door:hover {
+    transform: translateY(-4px);
+}
+
+.home-door-deals {
+    background: var(--label);
+    color: var(--ink);
+}
+
+.home-door-popular {
+    background: var(--ink);
+    color: #fff;
+}
+
+.home-door-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.home-door-title {
+    font-size: 1.9rem;
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.home-door-note {
+    margin-bottom: 14px;
+    opacity: 0.8;
+}
+
+/* Three small pictures of products from the list, one a little over the other */
+.home-door-pictures {
+    display: flex;
+    flex: none;
+}
+
+.home-door-pictures img {
+    width: 92px;
+    height: 92px;
+    padding: 10px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: #fff;
+    object-fit: contain;
+    box-shadow: 0 6px 16px rgba(20, 21, 26, 0.18);
+}
+
+.home-door-pictures img + img {
+    margin-inline-start: -26px;
+}
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+}
+
+.category-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 18px 14px;
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--ink);
+    text-align: center;
+    text-decoration: none;
+    transition: border-color 0.2s;
+}
+
+.category-card:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+}
+
+.category-card img {
+    width: 100%;
+    height: 110px;
+    margin-bottom: 10px;
+    object-fit: contain;
+}
+
+.category-card-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.category-card-count {
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+
+/* ---------- 5. Product cards ---------- */
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+/* The countdown of a discount: a small red pill with a clock */
+.deal-timer {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 6px;
+    margin-top: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #fdecec;
+    color: var(--sale);
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.deal-timer-time {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Cart: a sentence about the discount prices, above the checkout button */
+.deal-note {
+    margin: 0 0 14px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #fdecec;
+    color: var(--sale);
+    font-size: 0.88rem;
+    font-weight: 500;
+}
+
+.details-timer {
+    margin: -6px 0 14px;
+}
+
+.product-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--card);
+    transition: box-shadow 0.2s;
+}
+
+.product-card:hover {
+    box-shadow: var(--shadow);
+}
+
+/* The whole product is shown (contain) on a soft grey area.
+   The pictures have a white background; "multiply" lets the grey show through it. */
+.product-card-image {
+    position: relative;
+    display: block;
+    height: 230px;
+    margin: 10px 10px 0;
+    padding: 18px;
+    border-radius: 14px;
+    background: var(--surface);
+}
+
+.product-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    transition: transform 0.25s;
+}
+
+.product-card:hover .product-card-image img {
+    transform: scale(1.04);
+}
+
+/* The discount is written on a yellow shelf label */
+.discount-badge {
+    position: absolute;
+    top: 12px;
+    inset-inline-start: 12px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    background: var(--label);
+    color: var(--ink);
+    font-size: 0.85rem;
+    font-weight: 800;
+    transform: rotate(-3deg);
+}
+
+.discount-badge-inline {
+    position: static;
+    vertical-align: middle;
+}
+
+.product-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px;
+}
+
+.product-category {
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.product-name {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.product-name a {
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.product-name a:hover {
+    color: var(--brand);
+}
+
+.product-price {
+    margin-top: auto;
+    padding-top: 6px;
+}
+
+.price-now {
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+/* A price is never broken into two lines */
+.price-now,
+.price-old,
+.price-sale {
+    white-space: nowrap;
+}
+
+.price-sale {
+    color: var(--sale);
+}
+
+.price-old {
+    margin-inline-start: 6px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    text-decoration: line-through;
+}
+
+.stock {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* A small round light in front of the text */
+.stock::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-inline-end: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.stock-in {
+    color: var(--ok);
+}
+
+.stock-low {
+    color: var(--low);
+}
+
+.stock-out {
+    color: var(--sale);
+}
+
+/* The main action (Add to Cart) is the filled, wider button; Buy Now is the outlined one next to it */
+.product-actions {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.product-actions .btn {
+    width: 100%;
+    padding: 9px 8px;
+    font-size: 0.92rem;
+    white-space: nowrap;
+}
+
+
+/* ---------- 6. Catalog ---------- */
+
+/* The categories: a row of pictures. When they do not fit, the row scrolls sideways. */
+.category-strip {
+    display: flex;
+    gap: 12px;
+    /* A fieldset is by default as wide as its content: this lets it be as wide as the page and scroll inside */
+    min-width: 0;
+    margin-bottom: 20px;
+    padding-bottom: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+}
+
+.category-choice {
+    /* All the tiles have the same width and together they fill the row */
+    flex: 1 1 0;
+    min-width: 98px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 4px 12px;
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    background: var(--card);
+    text-align: center;
+    cursor: pointer;
+    scroll-snap-align: start;
+}
+
+/* The radio button itself is not shown; the whole tile is the button */
+.category-choice input {
+    position: absolute;
+    opacity: 0;
+}
+
+.category-choice > img,
+.category-choice-all {
+    width: 68px;
+    height: 68px;
+    object-fit: contain;
+}
+
+/* "All categories": four small pictures in a square */
+.category-choice-all {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+}
+
+.category-choice-all img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.category-choice-name {
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.category-choice-count {
+    margin-top: -6px;
+    font-size: 0.82rem;
+    color: var(--muted);
+}
+
+.category-choice:hover {
+    border-color: var(--line);
+}
+
+.category-choice:has(input:checked) {
+    border-color: var(--brand);
+    color: var(--brand);
+}
+
+.category-choice:has(input:focus-visible) {
+    outline: 3px solid var(--brand);
+    outline-offset: 2px;
+}
+
+/* The filters: one white bar above the products. The fields stand in a row, with their bottoms on one line. */
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px 20px;
+    margin-bottom: 20px;
+    padding: 20px 24px;
+    border-radius: var(--radius);
+    background: var(--card);
+}
+
+.filter-field {
+    min-width: 0;
+}
+
+.filter-field .form-label {
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* The search takes the space that the other fields leave */
+.filter-field-search {
+    flex: 1 1 180px;
+}
+
+.price-range {
+    display: grid;
+    grid-template-columns: 104px 104px;
+    gap: 8px;
+}
+
+/* A field for an amount of money: the sign of the currency stands inside the field, before the number.
+   Like the prices of the shop, it is written from left to right in Hebrew too: ₪24 */
+.money-field {
+    position: relative;
+}
+
+.money-sign {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-weight: 600;
+    pointer-events: none;
+}
+
+.money-field .form-control {
+    padding-left: 30px;
+    direction: ltr;
+    text-align: left;
+}
+
+.filters .form-select {
+    width: 185px;
+}
+
+.filter-checks {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.filter-buttons {
+    display: flex;
+    gap: 8px;
+    margin-inline-start: auto;
+}
+
+/* How many products were found */
+.result-count {
+    margin: 0 4px 14px;
+    color: var(--muted);
+}
+
+.result-count strong {
+    color: var(--ink);
+}
+
+
+/* ---------- 7. Product page ---------- */
+
+/* Two boxes side by side: the pictures, and the purchase panel */
+.details {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+}
+
+.details-image {
+    position: relative;
+    padding: 32px;
+    border-radius: var(--radius-big);
+    background: #fff;
+}
+
+/* Every picture gets the same frame, so a tall picture does not make the page longer */
+.details-image img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+}
+
+/* The arrows that move to the previous and the next picture */
+.picture-arrow {
+    position: absolute;
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--ink);
+    font-size: 1.6rem;
+    line-height: 1;
+    transform: translateY(-50%);
+}
+
+.picture-arrow:hover {
+    border-color: var(--ink);
+}
+
+.picture-arrow-previous {
+    inset-inline-start: 12px;
+}
+
+.picture-arrow-next {
+    inset-inline-end: 12px;
+}
+
+/* In Hebrew the arrows point the other way */
+[dir="rtl"] .picture-arrow {
+    transform: translateY(-50%) scaleX(-1);
+}
+
+/* The small pictures under the large one */
+.picture-list {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+
+.picture-small {
+    width: 76px;
+    height: 76px;
+    padding: 6px;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.picture-small img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.picture-small:hover {
+    border-color: var(--line);
+}
+
+.picture-small.active {
+    border-color: var(--brand);
+}
+
+/* The purchase panel */
+.details-panel {
+    padding: 36px;
+    border-radius: var(--radius-big);
+    background: var(--card);
+}
+
+/* The category: a small rounded link above the name */
+.details-category {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: var(--brand-tint);
+    color: var(--brand-dark);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.details-category:hover {
+    background: var(--brand);
+    color: #fff;
+}
+
+.details-name {
+    margin: 14px 0 20px;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.details-price {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.details-price .price-now {
+    font-size: 2.2rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.details-price .price-old {
+    font-size: 1.1rem;
+}
+
+.details-price .discount-badge {
+    align-self: center;
+}
+
+.details-saving {
+    margin: 8px 0 0;
+    color: var(--sale);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+/* The stock line of the panel: a rounded label */
+.stock-line {
+    display: inline-block;
+    margin: 20px 0 0;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: 0.9rem;
+}
+
+.buy-box {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+}
+
+/* The word "Quantity" and the picker on one line */
+.buy-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.buy-row .form-label {
+    margin: 0;
+    font-weight: 600;
+}
+
+/* The two buttons side by side, with the same width */
+.buy-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+/* The narrow number fields of the cart and of the stock replenishment */
+.quantity-input {
+    width: 84px;
+}
+
+/* Quantity: a minus button, the number, a plus button */
+.quantity-picker {
+    display: flex;
+    width: 150px;
+    border: 1px solid #cfd4dc;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.quantity-picker .btn {
+    width: 44px;
+    border: 0;
+    border-radius: 0;
+    font-size: 1.2rem;
+    line-height: 1;
+}
+
+.quantity-picker .form-control {
+    border: 0;
+    border-radius: 0;
+    text-align: center;
+    font-weight: 600;
+    -moz-appearance: textfield;
+}
+
+/* The small arrows of the browser are hidden: the - and + buttons replace them */
+.quantity-picker .form-control::-webkit-outer-spin-button,
+.quantity-picker .form-control::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+}
+
+/* The description and the specifications: one wide box with two columns, under the panel */
+.details-more {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 48px;
+    margin-top: 28px;
+    padding: 36px;
+    border-radius: var(--radius-big);
+    background: var(--card);
+}
+
+/* The two columns start at the same height */
+.details-more section {
+    margin-top: 0;
+}
+
+.details-more h2 {
+    margin-bottom: 16px;
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.details-more p {
+    margin: 0;
+    color: #3b3e48;
+    line-height: 1.7;
+}
+
+/* Every specification is a row: the name on one side, the value on the other */
+.spec-list {
+    margin: 0;
+}
+
+.spec-list div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+}
+
+.spec-list div:nth-child(odd) {
+    background: var(--surface);
+}
+
+.spec-list dt {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.spec-list dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: end;
+    overflow-wrap: anywhere;
+}
+
+
+/* ---------- 8. Cart, checkout and orders ---------- */
+
+/* Every table of the site is a white card with rounded corners, a tinted header and soft lines */
+.table {
+    --bs-table-bg: var(--card);
+    margin-bottom: 16px;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: var(--radius);
+    background: var(--card);
+    overflow: hidden;
+}
+
+.table th,
+.table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+}
+
+.table thead th {
+    border-bottom: 0;
+    background: var(--brand-tint);
+    color: var(--brand-dark);
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.table tbody tr:hover td {
+    background: #fafaff;
+}
+
+.table tbody tr:last-child td,
+.table tfoot tr:last-child th,
+.table tfoot tr:last-child td {
+    border-bottom: 0;
+}
+
+/* The three steps of a purchase: Cart, Payment, Done. Circles with a line between them. */
+.steps {
+    display: flex;
+    align-items: center;
+    max-width: 560px;
+    margin: 0 0 28px;
+    padding: 0;
+    list-style: none;
+}
+
+.steps li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* The line between two steps */
+.steps li + li {
+    flex: 1;
+}
+
+.steps li + li::before {
+    content: "";
+    flex: 1;
+    height: 2px;
+    margin: 0 12px;
+    background: #d3d6de;
+}
+
+.step-number {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border: 2px solid #d3d6de;
+    border-radius: 50%;
+    background: var(--card);
+    font-size: 0.9rem;
+    line-height: 26px;
+    text-align: center;
+}
+
+.steps .step-current {
+    color: var(--ink);
+}
+
+.step-current .step-number {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: #fff;
+}
+
+.steps .step-done {
+    color: var(--ink);
+}
+
+.step-done .step-number {
+    border-color: var(--ok);
+    background: var(--ok);
+    color: #fff;
+}
+
+.steps .step-done + li::before {
+    background: var(--ok);
+}
+
+/* ----- Order page: where the order is now. It uses the same steps as the purchase. ----- */
+.order-track {
+    margin-bottom: 20px;
+    padding: 24px 28px;
+    border-radius: var(--radius);
+    background: var(--card);
+}
+
+.order-track-title {
+    margin-bottom: 20px;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.order-track-steps {
+    max-width: 760px;
+    margin-bottom: 20px;
+}
+
+.order-track-text {
+    margin: 0 0 4px;
+    font-weight: 600;
+}
+
+.order-track-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+.cart-layout,
+.checkout-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 32px;
+    align-items: start;
+}
+
+.checkout-layout {
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 28px;
+}
+
+/* ----- Checkout: the payment box ----- */
+.pay-card {
+    padding: 32px;
+    border-radius: var(--radius-big);
+    background: var(--card);
+}
+
+.pay-card h2,
+.order-box h2 {
+    margin-bottom: 20px;
+    font-size: 1.4rem;
+    font-weight: 800;
+}
+
+/* The two pictures of the card, side by side: the front, and the back that shows where the CVV is */
+.card-picture {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.card-picture-side {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    aspect-ratio: 1.6 / 1;
+    padding: 16px 18px;
+    border-radius: 16px;
+    background:
+        radial-gradient(circle at 85% 15%, rgba(255, 213, 61, 0.35), transparent 45%),
+        linear-gradient(135deg, #2924bd 0%, #14151a 70%);
+    color: #fff;
+    box-shadow: 0 14px 28px rgba(41, 36, 189, 0.25);
+}
+
+.card-picture-top,
+.card-picture-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.card-picture-chip {
+    width: 36px;
+    height: 26px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #ffe58a, #d9a400);
+}
+
+.card-picture-brand {
+    font-weight: 800;
+}
+
+.card-picture-brand span {
+    color: var(--label);
+}
+
+.card-picture-number {
+    font-size: 1.05rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+}
+
+.card-picture-bottom {
+    min-height: 1.4em;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+/* The back of the card: a black stripe, a place for the signature and the security code */
+.card-picture-back {
+    align-items: flex-end;
+    padding-left: 0;
+    padding-right: 0;
+    background: linear-gradient(135deg, #14151a 30%, #2924bd 100%);
+}
+
+.card-picture-back .card-picture-brand {
+    margin: 0 18px;
+    opacity: 0.7;
+}
+
+.card-picture-stripe {
+    width: 100%;
+    height: 30px;
+    margin-top: 4px;
+    background: #000;
+}
+
+.card-picture-code-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 0 18px;
+}
+
+.card-picture-signature {
+    flex: 1;
+    height: 28px;
+    border-radius: 4px;
+    background: repeating-linear-gradient(90deg, #e9eaf0 0 8px, #d3d6de 8px 16px);
+}
+
+/* The security code on the back. The yellow ring shows the customer where the CVV is. */
+.card-picture-code {
+    min-width: 54px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-align: center;
+    box-shadow: 0 0 0 3px var(--label);
+}
+
+/* While the customer is in the security code field the ring grows */
+.card-picture-code-active .card-picture-code {
+    box-shadow: 0 0 0 5px var(--label), 0 0 18px var(--label);
+}
+
+/* ----- Checkout: the order box ----- */
+.order-box {
+    padding: 28px;
+    border-radius: var(--radius-big);
+    background: var(--card);
+}
+
+.order-lines {
+    display: grid;
+    gap: 16px;
+    margin: 0 0 20px;
+    padding: 0 0 20px;
+    border-bottom: 1px solid var(--line);
+    list-style: none;
+}
+
+.order-lines li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.order-line-picture {
+    position: relative;
+    flex: none;
+    width: 64px;
+    height: 64px;
+    padding: 6px;
+    border-radius: 14px;
+    background: var(--surface);
+}
+
+.order-line-picture img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+}
+
+/* The quantity sits on the corner of the picture */
+.order-line-quantity {
+    position: absolute;
+    top: -7px;
+    inset-inline-end: -7px;
+    min-width: 22px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 22px;
+    text-align: center;
+}
+
+.order-line-name {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.order-line-name small {
+    display: block;
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.order-line-total {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.cart-product {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 190px;
+}
+
+.cart-table th,
+.cart-table td {
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+/* A line that stops the checkout: a light red background */
+.table tbody tr.cart-line-problem td,
+.table tbody tr.cart-line-problem:hover td {
+    background: #fdeeee;
+}
+
+.cart-product img {
+    width: 64px;
+    height: 48px;
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    object-fit: contain;
+    background: #fff;
+}
+
+.quantity-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.summary-card {
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+}
+
+.summary-card h2 {
+    margin-bottom: 16px;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.summary-list {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    row-gap: 8px;
+    margin-bottom: 20px;
+}
+
+.summary-list dt {
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.summary-list dd {
+    margin: 0;
+    text-align: end;
+}
+
+.summary-total {
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-size: 1.25rem;
+    font-weight: 800 !important;
+    color: var(--ink) !important;
+}
+
+.checkout-total th,
+.checkout-total td {
+    background: var(--brand-tint);
+    color: var(--brand-dark);
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+
+/* Checkout: the side column holds the order box and, under it, the note with the test cards */
+.checkout-side {
+    display: grid;
+    gap: 20px;
+}
+
+/* The note with the test cards: a quiet box with a dashed line around it */
+.test-cards {
+    padding: 20px 24px;
+    border: 1.5px dashed #c5c8d3;
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.test-cards h2 {
+    margin-bottom: 4px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.test-cards p {
+    margin: 0;
+}
+
+.test-cards ul {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.test-cards li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.test-cards code {
+    color: var(--ink);
+    font-weight: 700;
+}
+
+/* A coloured dot: green approved, red declined, orange not enough funds */
+.test-cards li::before {
+    content: "";
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.test-card-ok::before  { background: var(--ok); }
+.test-card-bad::before { background: var(--sale); }
+.test-card-low::before { background: var(--low); }
+
+
+/* ---------- 9. Log in and register ---------- */
+
+.form-card {
+    max-width: 440px;
+    margin: 24px auto;
+    padding: 36px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+}
+
+.form-card h1 {
+    font-size: 1.8rem;
+    font-weight: 800;
+}
+
+.form-card-footer {
+    margin: 20px 0 0;
+    text-align: center;
+}
+
+
+/* ---------- 10. Administration ---------- */
+
+.admin-menu {
+    gap: 6px;
+    margin-bottom: 28px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+}
+
+.admin-menu .nav-link {
+    border-radius: 10px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.admin-menu .nav-link.active {
+    background: var(--ink);
+    color: #fff;
+}
+
+.row-hidden td {
+    background: #f3f4f6;
+    color: var(--muted);
+}
+
+.admin-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.admin-form {
+    max-width: 820px;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+}
+
+.inline-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.inline-form .form-label {
+    margin: 0;
+}
+
+.inline-form .form-control,
+.inline-form .form-select {
+    width: auto;
+    min-width: 220px;
+}
+
+td .inline-form {
+    margin: 0;
+}
+
+.image-field {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.image-field img {
+    width: 120px;
+    height: 90px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    object-fit: contain;
+    background: #fff;
+}
+
+.discount-box {
+    margin-bottom: 24px;
+    padding: 16px 20px 20px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+}
+
+.discount-box legend {
+    float: none;
+    width: auto;
+    margin: 0;
+    padding: 0 8px;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+
+/* ---------- 11. AI assistant ---------- */
+
+/* The round button. JavaScript changes left and top while it is dragged. */
+.assistant-button {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1000;
+    width: 60px;
+    height: 60px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 800;
+    box-shadow: 0 0 0 3px var(--label), 0 10px 26px rgba(20, 21, 26, 0.35);
+    cursor: grab;
+    touch-action: none;           /* dragging with a finger moves the button, not the page */
+}
+
+.assistant-button.dragging {
+    cursor: grabbing;
+}
+
+.assistant-panel {
+    position: fixed;
+    right: 24px;
+    bottom: 96px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    width: 400px;
+    max-width: calc(100vw - 24px);
+    height: 560px;
+    max-height: calc(100vh - 120px);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--card);
+    box-shadow: 0 20px 60px rgba(17, 24, 39, 0.28);
+}
+
+.assistant-panel[hidden] {
+    display: none;
+}
+
+.assistant-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: var(--ink);
+    color: #fff;
+}
+
+.assistant-title {
+    font-weight: 700;
+}
+
+.assistant-subtitle {
+    font-size: 0.8rem;
+    color: #cbd2dc;
+}
+
+.assistant-messages {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    overflow-y: auto;
+    background: var(--surface);
+}
+
+.chat-message {
+    max-width: 92%;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+}
+
+.chat-assistant {
+    align-self: flex-start;
+    border: 1px solid var(--line);
+    background: var(--card);
+}
+
+.chat-user {
+    align-self: flex-end;
+    background: var(--brand);
+    color: #fff;
+}
+
+.chat-error {
+    align-self: flex-start;
+    background: #fde4e4;
+    color: #7a1414;
+}
+
+.chat-examples {
+    margin: 6px 0 0;
+    padding-inline-start: 18px;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.chat-product {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+}
+
+.chat-product img {
+    width: 84px;
+    height: 63px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    object-fit: contain;
+    background: #fff;
+}
+
+.chat-product-name {
+    font-weight: 700;
+}
+
+/* The price and the crossed-out old price stand on one line, with a space between them */
+.chat-product-price {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.chat-product-price .price-old {
+    margin: 0;
+}
+
+.chat-product-saving {
+    color: var(--sale);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.chat-product-specs {
+    margin: 4px 0 0;
+    padding-inline-start: 16px;
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+
+.chat-comparison {
+    margin: 10px 0 0;
+    font-size: 0.82rem;
+}
+
+.assistant-form {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid var(--line);
+}
+
+
+/* ---------- 12. Small screens ---------- */
+
+@media (max-width: 991px) {
+    .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .details,
+    .details-more,
+    .cart-layout,
+    .checkout-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .home-doors {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome {
+        padding: 36px 20px;
+    }
+
+    /* The header: the search moves to a line of its own, under the logo and the tools */
+    .header-main {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .header-tools {
+        margin-inline-start: auto;
+    }
+
+    .header-search {
+        order: 3;
+        flex-basis: 100%;
+    }
+
+    .header-menu .container {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 575px) {
+    /* The two pictures of the card stand one under the other */
+    .card-picture {
+        grid-template-columns: minmax(0, 300px);
+        justify-content: center;
+    }
+
+    .product-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* The filters stand one under the other */
+    .filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .price-range {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .filters .form-select {
+        width: 100%;
+    }
+
+    .filter-buttons {
+        margin: 0;
+    }
+
+    .filter-buttons .btn {
+        flex: 1;
+    }
+
+    .assistant-invite {
+        padding: 28px 24px;
+    }
+
+    .form-card {
+        padding: 24px;
+    }
+
+    .assistant-panel {
+        right: 12px;
+        bottom: 88px;
+    }
+}
+
+/* Accessibility: no movement for people who asked the computer to reduce motion */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}

@@ -1,0 +1,56 @@
+@model Order
+@{
+    ViewData["Title"] = Text.T("Order #{0}", Model.Id);
+
+    // The way of an order, in the order of the OrderStatus enum. The administrator moves the order from one status to the next.
+    OrderStatus[] statuses = { OrderStatus.Pending, OrderStatus.Processing, OrderStatus.Shipped, OrderStatus.Delivered };
+    int current = Array.IndexOf(statuses, Model.Status);
+
+    // What the current status means for the customer
+    string explanation = Model.Status switch
+    {
+        OrderStatus.Pending => "The payment was approved and the shop received your order. Next, the shop starts to prepare it.",
+        OrderStatus.Processing => "The shop is preparing your order. Next, it is sent to you.",
+        OrderStatus.Shipped => "Your order left the shop and is on its way to you.",
+        _ => "Your order was delivered. Enjoy it!"
+    };
+}
+
+<nav aria-label="@Text.T("Breadcrumb")">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">@Text.T("My orders")</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Text.T("Order #{0}", Model.Id)</li>
+    </ol>
+</nav>
+
+<h1 class="page-title">
+    @Text.T("Order #{0}", Model.Id)
+    <span class="status status-@Model.Status.ToString().ToLower()">@Text.T(Model.Status.ToString())</span>
+</h1>
+<p class="text-muted">@Text.T("Placed on {0}", Text.DateAndTime(Model.CreatedAt))</p>
+
+@* ---------- Where the order is now, and what happens next ---------- *@
+<section class="order-track" aria-labelledby="orderTrackTitle">
+    <h2 id="orderTrackTitle" class="order-track-title">@Text.T("Where is my order?")</h2>
+
+    <ol class="steps order-track-steps">
+        @for (int i = 0; i < statuses.Length; i++)
+        {
+            // The last status, Delivered, is the end of the way: it is marked as done and not as "now"
+            bool done = i < current || Model.Status == OrderStatus.Delivered;
+            string state = done ? "step-done" : i == current ? "step-current" : "";
+
+            <li class="@state" aria-current="@(i == current ? "step" : null)">
+                <span class="step-number">@(done ? "✓" : (i + 1).ToString())</span>
+                @Text.T(statuses[i].ToString())
+            </li>
+        }
+    </ol>
+
+    <p class="order-track-text">@Text.T(explanation)</p>
+    <p class="order-track-note">@Text.T("The status is updated on this page. You can come back to it at any time from \"My orders\".")</p>
+</section>
+
+<partial name="_OrderItems" model="Model" />
+
+<a class="btn btn-outline-dark" asp-controller="Products" asp-action="Index">@Text.T("Continue shopping")</a>

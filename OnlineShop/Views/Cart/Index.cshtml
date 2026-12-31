@@ -1,0 +1,155 @@
+@model CartViewModel
+@{
+    ViewData["Title"] = Text.T("Cart");
+    bool isLoggedIn = Context.Session.GetString("Role") != null;
+}
+
+<h1 class="page-title">@Text.T("Your cart")</h1>
+
+@if (Model.Lines.Count == 0)
+{
+    <div class="empty-state">
+        <h2>@Text.T("Your cart is empty")</h2>
+        <p>@Text.T("Products you add to the cart will wait for you here.")</p>
+        <a class="btn btn-primary" asp-controller="Products" asp-action="Index">@Text.T("Browse the catalog")</a>
+    </div>
+}
+else
+{
+    <partial name="_Steps" model="1" />
+
+    <div class="cart-layout">
+        <div class="table-responsive">
+            <table class="table align-middle cart-table">
+                <thead>
+                    <tr>
+                        <th scope="col">@Text.T("Product")</th>
+                        <th scope="col">@Text.T("Price")</th>
+                        <th scope="col">@Text.T("Quantity")</th>
+                        <th scope="col">@Text.T("Discount")</th>
+                        <th scope="col" class="text-end">@Text.T("Total")</th>
+                        <th scope="col" aria-label="@Text.T("Remove")"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (CartLine line in Model.Lines)
+                    {
+                        // A product that cannot be bought at all any more: the only thing to do is to remove it
+                        bool notAvailable = line.Product.IsHidden || line.Product.IsRemoved;
+                        bool soldOut = !notAvailable && line.Product.StockQuantity == 0;
+
+                        <tr class="@(line.Problem != null ? "cart-line-problem" : null)">
+                            <td>
+                                <div class="cart-product">
+                                    <img src="@line.Product.ImageUrl" alt="" />
+                                    <div>
+                                        <a asp-controller="Products" asp-action="Details" asp-route-id="@line.Product.Id"><bdi>@line.Product.Name</bdi></a>
+                                        @* For example: another customer bought the last unit after this one was added *@
+                                        @if (soldOut)
+                                        {
+                                            <div class="field-error">@Text.T("Out of stock: the last unit was sold. You can buy it when it is back in stock.")</div>
+                                        }
+                                        else if (notAvailable)
+                                        {
+                                            <div class="field-error">@Text.T("This product is not available in the shop at the moment.")</div>
+                                        }
+                                        else if (line.Problem != null)
+                                        {
+                                            <div class="field-error">@line.Problem</div>
+                                        }
+                                        else
+                                        {
+                                            @* A product with a discount: the time that is left to buy it at this price *@
+                                            <div><partial name="_DealTimer" model="line.Product" /></div>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                @Text.Price(line.Product.CurrentPrice)
+                                @if (line.Product.HasActiveDiscount)
+                                {
+                                    <div class="price-old">@Text.Price(line.Product.Price)</div>
+                                }
+                            </td>
+                            <td>
+                                @if (soldOut || notAvailable)
+                                {
+                                    @* There is nothing to update: no quantity of this product can be bought *@
+                                    <span class="text-muted">@line.Quantity</span>
+                                }
+                                else
+                                {
+                                    <form class="quantity-form" asp-action="Update" method="post">
+                                        <input type="hidden" name="productId" value="@line.Product.Id" />
+                                        <input type="number" name="quantity" class="form-control quantity-input" value="@line.Quantity"
+                                               min="1" required aria-label="@Text.T("Quantity of {0}", line.Product.Name)" />
+                                        <button type="submit" class="btn btn-outline-dark btn-sm">@Text.T("Update")</button>
+                                    </form>
+                                }
+                            </td>
+                            <td>
+                                @if (line.OriginalTotal > line.Total)
+                                {
+                                    <span class="price-sale">@Text.Price(-(line.OriginalTotal - line.Total))</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">@Text.T("None")</span>
+                                }
+                            </td>
+                            <td class="text-end fw-semibold">@Text.Price(line.Total)</td>
+                            <td class="text-end">
+                                <form asp-action="Remove" method="post">
+                                    <input type="hidden" name="productId" value="@line.Product.Id" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="@Text.T("Remove {0} from the cart", line.Product.Name)">@Text.T("Remove")</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <aside class="summary-card" aria-label="@Text.T("Order summary")">
+            <h2>@Text.T("Summary")</h2>
+            <dl class="summary-list">
+                <dt>@Text.T("Subtotal")</dt>
+                <dd>@Text.Price(Model.Subtotal)</dd>
+                <dt>@Text.T("Discounts")</dt>
+                <dd>@(Model.Discount > 0 ? Text.Price(-Model.Discount) : Text.T("None"))</dd>
+                <dt class="summary-total">@Text.T("Total")</dt>
+                <dd class="summary-total">@Text.Price(Model.Total)</dd>
+            </dl>
+
+            @if (Model.Lines.Any(l => l.Product.HasActiveDiscount))
+            {
+                <p class="deal-note">@Text.T("A discount price is valid until its timer ends. Pay before that to keep it.")</p>
+            }
+
+            @if (Model.HasProblems)
+            {
+                @* A product without stock: the customer removes it, or waits until it is back in stock *@
+                @if (Model.Lines.Any(l => l.Product.StockQuantity == 0 || l.Product.IsHidden || l.Product.IsRemoved))
+                {
+                    <p class="field-error">@Text.T("The checkout opens when the product is back in stock. You can also continue without it: remove it from the cart.")</p>
+                }
+                else
+                {
+                    <p class="field-error">@Text.T("The checkout opens after the quantity in the lines marked in red is changed.")</p>
+                }
+            }
+            else
+            {
+                <a class="btn btn-primary btn-lg w-100" asp-controller="Checkout" asp-action="Index">@Text.T("Checkout")</a>
+
+                @if (!isLoggedIn)
+                {
+                    <p class="form-text">@Text.T("You will be asked to log in first. Your cart is kept.")</p>
+                }
+            }
+
+            <a class="btn btn-outline-dark w-100 mt-2" asp-controller="Products" asp-action="Index">@Text.T("Continue shopping")</a>
+        </aside>
+    </div>
+}

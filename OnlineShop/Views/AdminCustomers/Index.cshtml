@@ -1,0 +1,35 @@
+@model List<User>
+@{
+    ViewData["Title"] = Text.T("Customers");
+    ViewData["AdminPage"] = "Customers";
+}
+
+<partial name="_AdminMenu" />
+
+<h1 class="page-title">@Text.T("Customers") (@Model.Count)</h1>
+
+<div class="table-responsive">
+    <table class="table align-middle admin-table">
+        <thead>
+            <tr>
+                <th scope="col">@Text.T("Name")</th>
+                <th scope="col">@Text.T("Email")</th>
+                <th scope="col">@Text.T("Registered")</th>
+                <th scope="col">@Text.T("Orders")</th>
+                <th scope="col" class="text-end">@Text.T("Total paid")</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (User customer in Model)
+            {
+                <tr>
+                    <td><a asp-action="Details" asp-route-id="@customer.Id"><bdi>@customer.FullName</bdi></a></td>
+                    <td><bdi>@customer.Email</bdi></td>
+                    <td>@Text.Date(customer.RegisteredAt)</td>
+                    <td>@customer.Orders.Count</td>
+                    <td class="text-end">@Text.Price(customer.Orders.Sum(o => o.Total))</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

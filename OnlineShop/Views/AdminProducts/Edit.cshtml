@@ -1,0 +1,18 @@
+@model ProductFormViewModel
+@{
+    ViewData["Title"] = Text.T("Edit product");
+    ViewData["AdminPage"] = "Products";
+}
+
+<partial name="_AdminMenu" />
+
+<h1 class="page-title">@Text.T("Edit product")</h1>
+
+@* enctype="multipart/form-data": the form sends a file (the picture) *@
+<form class="admin-form" asp-action="Edit" method="post" enctype="multipart/form-data" novalidate>
+    <input type="hidden" asp-for="Id" />
+    <partial name="_ProductForm" model="Model" />
+
+    <button type="submit" class="btn btn-primary">@Text.T("Save changes")</button>
+    <a class="btn btn-outline-dark" asp-action="Index">@Text.T("Cancel")</a>
+</form>

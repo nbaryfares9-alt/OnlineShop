@@ -1,0 +1,168 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = Text.T("Checkout");
+}
+
+<h1 class="page-title">@Text.T("Checkout")</h1>
+
+<partial name="_Steps" model="2" />
+
+@if (ViewBag.Notice != null)
+{
+    <div class="alert alert-warning" role="alert">@ViewBag.Notice</div>
+}
+
+@* Errors that do not belong to one field, for example "Payment failed: the card was declined" *@
+@Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+<div class="checkout-layout">
+
+    @* ---------- Payment (simulation) ---------- *@
+    <section class="pay-card" aria-labelledby="paymentTitle">
+        <h2 id="paymentTitle">@Text.T("Payment")</h2>
+
+        @* A picture of a card. wwwroot/js/site.js writes on it what the customer types in the fields below.
+           Two pictures: the front of the card, and its back, which shows where the security code (CVV) is. *@
+        <div id="cardPicture" class="card-picture" dir="ltr" aria-hidden="true">
+            <div class="card-picture-side">
+                <div class="card-picture-top">
+                    <span class="card-picture-chip"></span>
+                    <span class="card-picture-brand">Tech<span>Nova</span></span>
+                </div>
+                <div id="cardPictureNumber" class="card-picture-number">•••• •••• •••• ••••</div>
+                <div class="card-picture-bottom">
+                    <span id="cardPictureName">@Model.CardHolder</span>
+                    <span id="cardPictureExpiry">MM/YY</span>
+                </div>
+            </div>
+
+            <div class="card-picture-side card-picture-back">
+                <div class="card-picture-stripe"></div>
+                <div class="card-picture-code-line">
+                    <span class="card-picture-signature"></span>
+                    <span id="cardPictureCode" class="card-picture-code">CVV</span>
+                </div>
+                <span class="card-picture-brand">Tech<span>Nova</span></span>
+            </div>
+        </div>
+
+        <form id="paymentForm" asp-action="Confirm" method="post" novalidate autocomplete="off">
+            <input type="hidden" asp-for="ProductId" />
+            <input type="hidden" asp-for="Quantity" />
+            <input type="hidden" asp-for="CheckoutId" />
+            <input type="hidden" name="ShownTotal" value="@Model.ShownTotal.ToString("0.00")" />
+
+            <div class="mb-3">
+                <label asp-for="CardNumber" class="form-label">@Text.T(Html.DisplayNameFor(m => m.CardNumber))</label>
+                @* Written by hand, without a value: the card number is never sent back to the page *@
+                <input type="text" id="CardNumber" name="CardNumber" class="form-control form-control-lg" dir="ltr" inputmode="numeric" maxlength="19" placeholder="4242 4242 4242 4242" />
+                @Html.ValidationMessageFor(m => m.CardNumber, "", new { @class = "field-error" })
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="CardHolder" class="form-label">@Text.T(Html.DisplayNameFor(m => m.CardHolder))</label>
+                <input asp-for="CardHolder" class="form-control form-control-lg" />
+                @Html.ValidationMessageFor(m => m.CardHolder, "", new { @class = "field-error" })
+            </div>
+
+            <div class="row g-3 mb-4">
+                @* The expiry date is chosen from two lists: months 01 to 12, and years from this year to 2050 *@
+                <div class="col-4">
+                    <label asp-for="ExpiryMonth" class="form-label">@Text.T(Html.DisplayNameFor(m => m.ExpiryMonth))</label>
+                    <select asp-for="ExpiryMonth" class="form-select form-select-lg" dir="ltr">
+                        <option value="">MM</option>
+                        @for (int month = 1; month <= 12; month++)
+                        {
+                            <option value="@month">@month.ToString("00")</option>
+                        }
+                    </select>
+                    @Html.ValidationMessageFor(m => m.ExpiryMonth, "", new { @class = "field-error" })
+                </div>
+                <div class="col-4">
+                    <label asp-for="ExpiryYear" class="form-label">@Text.T(Html.DisplayNameFor(m => m.ExpiryYear))</label>
+                    <select asp-for="ExpiryYear" class="form-select form-select-lg" dir="ltr">
+                        <option value="">YYYY</option>
+                        @for (int year = DateTime.Today.Year; year <= CheckoutViewModel.LastExpiryYear; year++)
+                        {
+                            <option value="@year">@year</option>
+                        }
+                    </select>
+                    @Html.ValidationMessageFor(m => m.ExpiryYear, "", new { @class = "field-error" })
+                </div>
+                <div class="col-4">
+                    <label asp-for="SecurityCode" class="form-label">@Text.T(Html.DisplayNameFor(m => m.SecurityCode))</label>
+                    <input type="password" id="SecurityCode" name="SecurityCode" class="form-control form-control-lg" dir="ltr" inputmode="numeric" maxlength="3" placeholder="123" />
+                    @Html.ValidationMessageFor(m => m.SecurityCode, "", new { @class = "field-error" })
+                </div>
+            </div>
+
+            <button type="submit" id="confirmPayment" class="btn btn-primary btn-lg w-100" data-busy-text="@Text.T("Processing...")">
+                @Text.T("Confirm Payment") &middot; @Text.Price(Model.Total)
+            </button>
+        </form>
+    </section>
+
+    @* ---------- What is being bought. The prices were read from the database a moment ago. ---------- *@
+    <div class="checkout-side">
+    <aside class="order-box" aria-labelledby="orderTitle">
+        <h2 id="orderTitle">@Text.T("Your order")</h2>
+
+        <ul class="order-lines">
+            @foreach (CartLine line in Model.Lines)
+            {
+                <li>
+                    <span class="order-line-picture">
+                        <img src="@line.Product.ImageUrl" alt="" />
+                        <span class="order-line-quantity" aria-label="@Text.T("Quantity")">@line.Quantity</span>
+                    </span>
+                    <span class="order-line-name">
+                        <bdi>@line.Product.Name</bdi>
+                        <small>
+                            @Text.Price(line.Product.CurrentPrice)
+                            @if (line.Product.HasActiveDiscount)
+                            {
+                                <span class="price-old">@Text.Price(line.Product.Price)</span>
+                            }
+                        </small>
+                        <partial name="_DealTimer" model="line.Product" />
+                    </span>
+                    <span class="order-line-total">@Text.Price(line.Total)</span>
+                </li>
+            }
+        </ul>
+
+        <dl class="summary-list">
+            @if (Model.Discount > 0)
+            {
+                <dt>@Text.T("Subtotal")</dt>
+                <dd>@Text.Price(Model.Total + Model.Discount)</dd>
+                <dt>@Text.T("Discounts")</dt>
+                <dd class="price-sale">@Text.Price(-Model.Discount)</dd>
+            }
+            <dt class="summary-total">@Text.T("Final total")</dt>
+            <dd class="summary-total">@Text.Price(Model.Total)</dd>
+        </dl>
+
+        @if (Model.ProductId == null)
+        {
+            <a class="btn btn-outline-dark w-100" asp-controller="Cart" asp-action="Index">@Text.T("Change the cart")</a>
+        }
+        else
+        {
+            <a class="btn btn-outline-dark w-100" asp-controller="Products" asp-action="Details" asp-route-id="@Model.ProductId">@Text.T("Back to the product")</a>
+        }
+    </aside>
+
+    @* ---------- A note: the payment is a simulation, and these are the cards for trying it ---------- *@
+    <aside class="test-cards" aria-labelledby="testCardsTitle">
+        <h2 id="testCardsTitle">@Text.T("Test cards")</h2>
+        <p>@Text.T("This is a simulation. Do not type a real card.")</p>
+        <ul>
+            <li class="test-card-ok"><code dir="ltr">4242 4242 4242 4242</code> <span>@Text.T("payment approved")</span></li>
+            <li class="test-card-bad"><code dir="ltr">4000 0000 0000 0002</code> <span>@Text.T("card declined")</span></li>
+            <li class="test-card-low"><code dir="ltr">4000 0000 0000 9995</code> <span>@Text.T("not enough funds")</span></li>
+        </ul>
+        <p>@Text.T("Any future expiry date and any 3 digits.")</p>
+    </aside>
+    </div>
+</div>
